@@ -13,8 +13,15 @@ public class MongoLeagueRepository(SportDatabase database) : ILeagueRepository
     public Team? GetTeam(ObjectId id) =>
         database.Teams.Find(team => team.Id == id).FirstOrDefault();
 
-    public void AddTeam(Team team) =>
+    public void AddTeam(Team team)
+    {
+        if (database.Teams.Find(existing => existing.Name == team.Name).Any())
+        {
+            throw new ArgumentException($"Det finns redan ett lag som heter {team.Name}.");
+        }
+        
         database.Teams.InsertOne(team);
+    }
 
     public List<Player> GetPlayers(ObjectId teamId) =>
         database.Players.Find(player => player.TeamId == teamId).ToList();
