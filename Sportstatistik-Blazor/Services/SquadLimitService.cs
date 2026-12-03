@@ -40,7 +40,7 @@ public class SquadLimitService(ILeagueRepository repository) : ISquadLimitServic
 
     // hämtar GetLimits som är en lista med lag, säsong och maxantal spelare
     // ber den gå igenom den valda säsongen ( GetLimits(season) ) och letar efter TeamId
-    public List<string> CheckSquadLimit(ObjectId teamId, int season)
+    public List<string> CheckSquadLimit(ObjectId teamId, int season, int playerCountBefore, int playerCountAfter)
     {
         var warnings = new List<string>();
         
@@ -53,11 +53,8 @@ public class SquadLimitService(ILeagueRepository repository) : ISquadLimitServic
         {
             return new List<string>();
         }
-        
-        // hämtar och räknar spelarna och sparar i playerCount
-        var playerCount = repository.GetPlayers(teamId).Count;
 
-        if (playerCount >= limit.MaxPlayers)
+        if (playerCountBefore < limit.MaxPlayers && playerCountAfter >= limit.MaxPlayers)
         {
             var team = repository.GetTeam(teamId);
             
@@ -69,7 +66,7 @@ public class SquadLimitService(ILeagueRepository repository) : ISquadLimitServic
             warnings.Add($"{team.Name} har nått 100 % av truppgränsen.");
         }
         
-        else if (playerCount >= limit.MaxPlayers * 0.8)
+        else if (playerCountBefore < limit.MaxPlayers * 0.8 &&  playerCountAfter >= limit.MaxPlayers * 0.8)
         {
             var team = repository.GetTeam(teamId);
             
