@@ -15,13 +15,13 @@ var builder = WebApplication.CreateBuilder(args);
 
 // Connectionstring läses från user-secrets (nyckeln DB_CONNECTION), aldrig från koden.
 // I Development läser WebApplication user-secrets automatiskt.
-builder.Configuration.AddIniFile("atlas-credentials.env", optional: true);
+
 
 builder.Services.AddSingleton<SportDatabase>(services =>
 {
     var configuration = services.GetRequiredService<IConfiguration>();
-    var connectionString = configuration["MONGODB_URI"]
-        ?? throw new InvalidOperationException("MONGODB_URI saknas i konfigurationen.");
+    var connectionString = configuration["DB_CONNECTION"]
+    ?? throw new InvalidOperationException("DB_CONNECTION saknas. Se README om User Secrets.");
     return new SportDatabase(connectionString);
 });
 
@@ -44,28 +44,25 @@ builder.Services.AddRazorComponents()
 
 
 var app = builder.Build();
+var destination = app.Services.GetRequiredService<ILeagueRepository>();
 
-if (Environment.GetEnvironmentVariable("SEED_DEMO_DATA") == "1")
+
+if (destination.GetAllTeams().Count == 0)
 {
-    var database = app.Services.GetRequiredService<SportDatabase>();
-    var destination = new MongoLeagueRepository(database);
+    var demo = new InMemoryLeagueRepository();
 
-    if (destination.GetAllTeams().Count == 0)
+    foreach (var team in demo.GetAllTeams())
     {
-        var demo = new InMemoryLeagueRepository();
+        destination.AddTeam(team);
 
-        foreach (var team in demo.GetAllTeams())
-        {
-            destination.AddTeam(team);
-
-            foreach (var player in demo.GetPlayers(team.Id))
-                destination.AddPlayer(player);
-        }
-
-        foreach (var match in demo.GetAllMatches())
-            destination.AddMatch(match);
+        foreach (var player in demo.GetPlayers(team.Id))
+            destination.AddPlayer(player);
     }
+
+    foreach (var match in demo.GetAllMatches())
+        destination.AddMatch(match);
 }
+
 
 
 if (!app.Environment.IsDevelopment())
