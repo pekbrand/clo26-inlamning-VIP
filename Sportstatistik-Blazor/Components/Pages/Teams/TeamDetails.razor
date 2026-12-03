@@ -148,7 +148,7 @@ else
         // Funktion 6: varning vid 80 % och 100 % av truppgränsen. Säsongen är innevarande år.
         // Spelaren är redan sparad, så meddelandet om att den är tillagd ska synas även om
         // varningen inte är byggd än.
-        List<string> warnings = TryGet(() => SquadLimits.CheckSquadLimit(teamId, DateTime.Today.Year), new List<string>());
+        List<string> warnings = TryGet(() => SquadLimits.CheckSquadLimit(teamId, DateTime.Today.Year, playerCountBefore, playerCountAfter), new List<string>());
         SuccessMessage = $"{added.FirstName} är tillagd i {team!.Name}.";
         WarningMessage = warnings.Count > 0 ? string.Join(" ", warnings) : null;
     }
