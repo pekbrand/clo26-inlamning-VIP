@@ -1,71 +1,77 @@
+using MongoDB.Bson;
 using Sportstatistik.Models;
 
 namespace Sportstatistik.Services;
 
-///<summary>
-///reglerna för en match som ska registreras: båda lagen finns, lagen är olika.
-///antalet mål är giltigt och datumet är känt. reglerna finns bara här 
-///</summary>
+/// <summary>
+/// kontrollerar en match innan den sparas. Alla regler för en giltig match finns endast här
+/// </summary>
 public class MatchValidator(ILeagueRepository repository) : IMatchValidator
 {
+    public const int MinGoals = 0;
     public const int MaxGoals = 99;
-
-    private static readonly DateTime EarliestDate = new(2000, 1, 1);
-    private static readonly DateTime LatestDate = new(2100, 12, 31);
+    public const int MaxNoteLength = 200;
 
     public List<string> Validate(Match match)
     {
         var errors = new List<string>();
 
         ValidateTeams(match, errors);
-        ValidateGoals(match, errors);
-        ValidateDate(match, errors);
+        ValidateGoals(match.HomeGoals, "hemma", errors);
+        ValidateGoals(match.AwayGoals, "borta", errors);
+        ValidateDate(match.Date, errors);
+        ValidateNote(match.Note, errors);
 
         return errors;
     }
 
     private void ValidateTeams(Match match, List<string> errors)
     {
-        bool homeTeamExists = repository.GetTeam(match.HomeTeamId) is not null;
-        bool awayTeamExists = repository.GetTeam(match.AwayTeamId) is not null;
+        if (match.HomeTeamId == ObjectId.Empty || match.AwayTeamId == ObjectId.Empty)
+        {
+            errors.Add("välj både hemmalag och bortalag.");
+            return;
+        }
 
-        if (!homeTeamExists)
+        if (match.HomeTeamId == match.AwayTeamId)
         {
-            errors.Add("Välj ett hemmalag.");
+            errors.Add("Ett lag kan inte möta sig självt. Välj två olika lag.");
+            return;
         }
-        if (!awayTeamExists)
+
+        if (repository.GetTeam(match.HomeTeamId) is null)
         {
-            errors.Add("Välj ett bortalag.");
+            errors.Add("Hemmalaget finns inte, Välj ett lag i listan.");
         }
-        if (homeTeamExists && awayTeamExists && match.HomeTeamId == match.AwayTeamId)
+
+        if (repository.GetTeam(match.AwayTeamId) is null)
         {
-            errors.Add("ett lag kan inte möta sig själv. Välj två olika lag.");
+            errors.Add("Bortalaget finns inte. Välj ett lag i listan.");
         }
     }
 
-    private static void ValidateGoals(Match match, List<string> errors)
+    private static void ValidateGoals(int goals, string side, List<string> errors)
     {
-        if (!IsValidGoalCount(match.HomeGoals))
+        if (goals < MinGoals || goals > MaxGoals)
         {
-            errors.Add($"Antal mål hemma måste vara ett heltal mellan 0 och {MaxGoals}.");
-        }
-        if (!IsValidGoalCount(match.AwayGoals))
-        {
-            errors.Add($"Antal mål borta måste vara ett heltal mellan 0 och {MaxGoals}.");
+            errors.Add($"Antal mål {side} måste vara mellan {MinGoals} och {MaxGoals}.");
         }
     }
 
-    private static bool IsValidGoalCount(int goals) => goals is >= 0 and <= MaxGoals;
-
-    private static void ValidateDate(Match match, List<string> errors)
+    private static void ValidateDate(DateTime date, List<string> errors)
     {
-        if (match.Date == default)
+        // DateTime-standardvärdet (år 1) betyder att inget datum har valts.
+        if (!Season.IsValid(Season.Of(date)))
         {
-            errors.Add("Välj ett datum för matchen.");
+            errors.Add($"Okänt datum. Välj ett datum mellan år {Season.First} och {Season.Last}.");
         }
-        else if (match.Date < EarliestDate || match.Date > LatestDate)
+    }
+
+    private static void ValidateNote(string? note, List<string> errors)
+    {
+        if (note is not null && note.Trim().Length > MaxNoteLength)
         {
-            errors.Add($"Datumet måste vara mellan {EarliestDate:yyyy-MM-dd} och {LatestDate:yyyy-MM-dd}.");
+            errors.Add($"anteckningen får vara högst {MaxNoteLength} tecken.");
         }
     }
 }
