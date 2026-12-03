@@ -1,3 +1,4 @@
+using System.Reflection.Metadata.Ecma335;
 using MongoDB.Bson;
 using Sportstatistik.Models;
 
@@ -37,6 +38,45 @@ public class SquadLimitService(ILeagueRepository repository) : ISquadLimitServic
     public void SetLimit(ObjectId teamId, int season, int maxPlayers) =>
         throw new NotImplementedException();
 
-    public List<string> CheckSquadLimit(ObjectId teamId, int season) =>
-        throw new NotImplementedException();
+    // hämtar GetLimits som är en lista med lag, säsong och maxantal spelare
+    // ber den gå igenom den valda säsongen ( GetLimits(season) ) och letar efter TeamId
+    public List<string> CheckSquadLimit(ObjectId teamId, int season, int playerCountBefore, int playerCountAfter)
+    {
+        var warnings = new List<string>();
+        
+        var limit = GetLimits(season).FirstOrDefault(squadLimit => squadLimit.TeamId == teamId);
+
+        // saknas ett lag (null) så finns det inget att jämföra
+        // skapar inga varningar för kontrollen
+        // retunerar en tom lista för metoden kontrakt kräver det.
+        if (limit is null)
+        {
+            return new List<string>();
+        }
+
+        if (playerCountBefore < limit.MaxPlayers && playerCountAfter >= limit.MaxPlayers)
+        {
+            var team = repository.GetTeam(teamId);
+            
+            if (team is null)
+            {
+                return warnings;
+            }
+            
+            warnings.Add($"{team.Name} har nått 100 % av truppgränsen.");
+        }
+        
+        else if (playerCountBefore < limit.MaxPlayers * 0.8 &&  playerCountAfter >= limit.MaxPlayers * 0.8)
+        {
+            var team = repository.GetTeam(teamId);
+            
+            if (team is null)
+            {
+                return warnings;
+            }
+            
+            warnings.Add($"{team.Name} har nått 80 % av truppgränsen.");
+        }
+        return warnings;
+    }
 }
