@@ -115,9 +115,30 @@ Vid första start skapar programmet databasen och lägger in exempeldata, om dat
 
 ## Upplägg
 
-- **Gränssnitt:** [konsol / Blazor / MVC]
-- **Databas:** [SQLite / MySQL / SQL Server / PostgreSQL / MongoDB / minnesdatabas]
-- **App:** [kort beskrivning]
+- **Gränssnitt:** Blazor, en webbapp som körs i webbläsaren.
+- **Databas:** MongoDB, i en gemensam molndatabas på MongoDB Atlas. Connectionstringen läses från user-secrets (DB_CONNECTION).
+- **App:** Sportstatistik för S/K Ummis AB:s korpserie i fotboll. Man registrerar lag, spelare och matcher, ser seriens tabell per säsong och får en varning när ett lag närmar sig truppgränsen.
+
+### Gränssnittsplan
+
+```mermaid
+flowchart TD
+Hem["Hem /"]
+
+    Hem --> Lag["Lag /teams<br/>se alla lag, lägg till lag"]
+    Lag --> EttLag["Ett lag /teams/id<br/>se spelare, lägg till spelare"]
+
+    Hem --> Matcher["Matcher /matches<br/>se matcher, ta bort match (j/n)"]
+    Matcher --> Registrera["Registrera match /matches/create<br/>lag, mål, datum, anteckning"]
+
+    Hem --> Tabell["Tabell /standings<br/>välj säsong"]
+    Hem --> Positioner["Positioner /positions<br/>lägg till egen, ta bort (inte Övrigt)"]
+    Hem --> Trupp["Truppgränser /squadlimits<br/>max antal spelare per lag och säsong"]
+
+    Registrera -. "uppdaterar" .-> Tabell
+    EttLag -. "varning vid 80 % och 100 %" .-> Trupp
+    Positioner -. "spelare flyttas till Övrigt" .-> EttLag
+```
 
 ## UML-klassdiagram
 
