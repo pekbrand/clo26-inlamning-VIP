@@ -130,6 +130,8 @@ else
             }
             newPlayer.HeightCm = height;
         }
+        
+        var playerCountBefore = players.Count;
 
         Player added = newPlayer;
         if (!TryRun(() => Repository.AddPlayer(added)))
@@ -138,6 +140,9 @@ else
         }
 
         LoadPlayers();
+        
+        var playerCountAfter = players.Count;
+        
         ResetForm();
 
         // Funktion 6: varning vid 80 % och 100 % av truppgränsen. Säsongen är innevarande år.
