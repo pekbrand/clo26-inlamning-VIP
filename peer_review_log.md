@@ -26,7 +26,12 @@ Ett ärende per problem. Ett nytt ärende för varje nytt problem. Numrera i ord
 
 | ID | Datum | Typ | Vem hittade | Vad hände (steg för steg) | Förväntat | Status | Hur löstes det |
 |----|-------|-----|-------------|---------------------------|-----------|--------|----------------|
-| P1 | | glitch / quirk / bugg / krångel | | | | öppen / löst / accepterat | |
+| P1 | 2026-12-03 | bugg | David | Story 3: Truppgränser → sätt en egen gräns för ett lag och en säsong → sidan visar "Inte implementerat ännu" | Gränsen sparas och används för varningen | öppen | `SetLimit` i `SquadLimitService` kastar `NotImplementedException`. Gränserna kommer bara från demodatan. |
+| P2 | 2026-12-03 | bugg | David | Story 6b: Registrera match → välj Ummis IF som både hemmalag och bortalag → Spara → matchen sparas | Felmeddelande, ingen match sparas | öppen | Kontrollen finns inte i koden (bara en kommentar i `AddMatch`). Antons `MatchValidator` ska lösa det. |
+| P3 | 2026-12-03 | quirk | David | Lag → lägg till spelare utan att fylla i födelsedatum → födelsedatum sparas som 0001-01-01 | Tomt datum sparas som "inget datum", eller ger ett meddelande | öppen | `BirthDate` är `DateOnly` utan null. |
+| P4 | 2026-12-03 | krångel | David | Efter PR #13 startade appen inte: "DB_CONNECTION saknas" | Appen startar | löst | Connectionstringen flyttades från `atlas-credentials.env` till user-secrets: `dotnet user-secrets set "DB_CONNECTION" "..." --project Sportstatistik-Blazor`. |
+
+Testade utan anmärkning (2026-12-03, David): Story 1 (registrera match, tabellen visar rätt poäng och målskillnad), Story 2 (match 31/12 räknas i 2026, inte 2027), Story 3 (varningen vid 80 % visas med demogränsen 20, och samma varning visas inte igen; att sätta en egen gräns fungerar inte, se P1), Story 4 (två spelare flyttas till Övrigt när Libero tas bort), Story 5 (svar Nej lämnar matchen kvar), Story 6a ("abc" som mål ger felmeddelande, ingen match sparas).
 
 **Typer:**
 - **Glitch:** något som bara händer ibland.
