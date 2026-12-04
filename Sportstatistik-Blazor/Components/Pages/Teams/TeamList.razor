@@ -2,6 +2,7 @@
 @using  MongoDB.Bson
 @inherits PageBase
 @inject ILeagueRepository Repository
+@inject ITeamService TeamService
 @inject IPlayerCountService PlayerCountService
 
 <PageTitle>Lag</PageTitle>
@@ -62,13 +63,8 @@ else
     {
         ClearMessages();
         string name = newName.Trim();
-        if (name.Length == 0)
-        {
-            ErrorMessage = "Laget måste ha ett namn.";
-            return;
-        }
-
-        if (TryRun(() => Repository.AddTeam(new Team { Name = name })))
+        // Reglerna för ett giltigt lagnamn finns i TeamService. Sidan visar bara felet.
+        if (TryRun(() => TeamService.Add(name)))
         {
             LoadTeams();
             SuccessMessage = $"Laget \"{name}\" är tillagt.";
