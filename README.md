@@ -270,15 +270,29 @@ if (TryRun(() => MatchService.Register(match)))
 
 **Varför blev det bättre?** Formuläret hanterar inmatning som `abc`, medan `MatchValidator` hanterar matchregler, till exempel att `100` mål är för mycket och att ett lag inte får möta sig självt. `MatchService` kör reglerna före sparning.
 
-### 3. [Namn på nästa refaktorering]
+### 3. Samlad spelaravräkning
 
-**Problem.** [Beskriv vad som gjorde den gamla koden svår att läsa eller ändra.]
+**Problem.** `TeamList.razor` och `SquadLimits.razor` hämtade båda spelarna för varje lag och räknade dem var för sig. Om sättet att räkna ändras behöver båda sidorna uppdateras.
 
-**Före.** [Visa ett kort kodutdrag.]
+**Före.** Båda sidorna räknade själva:
 
-**Efter.** [Visa motsvarande kodutdrag efter ändringen.]
+```csharp
+TryGet(() => Repository.GetPlayers(t.Id).Count, 0)
+```
 
-**Varför blev det bättre?** [Beskriv vad som blev enklare och vilket beteende ni verifierade.]
+**Efter.** Båda sidorna använder nu samma tjänst:
+
+```csharp
+TryGet(() => PlayerCountService.GetPlayerCount(t.Id), 0)
+```
+
+Tjänsten räknar spelarna på ett gemensamt ställe:
+
+```csharp
+return repository.GetPlayers(teamId).Count;
+```
+
+**Varför blev det bättre?** Samma spelaravräkning finns inte längre duplicerad på två sidor. Om logiken för spelarantal behöver ändras kan den ändras i `PlayerCountService`. Projektet bygger utan fel.
 
 Minst tre förbättringar i er egen kod, före och efter:
 
