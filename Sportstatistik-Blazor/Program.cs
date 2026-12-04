@@ -39,6 +39,7 @@ builder.Services.AddSingleton<IPositionService, PositionService>();
 builder.Services.AddSingleton<ISquadWarningObserver, SquadWarningLogger>();
 builder.Services.AddSingleton<ISquadLimitService, SquadLimitService>();
 builder.Services.AddSingleton<IResultFormatter, ResultFormatter>();
+builder.Services.AddSingleton<IPlayerCountService, PlayerCountService>();
 builder.Services.AddScoped<IMatchValidator, MatchValidator>();
 builder.Services.AddScoped<IMatchService, MatchService>();
 
