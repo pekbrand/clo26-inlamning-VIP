@@ -30,11 +30,6 @@ public class InMemoryLeagueRepository : ILeagueRepository
 
     public void AddTeam(Team team)
     {
-        if (_teams.Any(existing => existing.Name == team.Name))
-        {
-            throw new ArgumentException($"Det finns redan ett lag som heter {team.Name}.");
-        }
-        
         if (team.Id == ObjectId.Empty)
         {
             team.Id = ObjectId.GenerateNewId();
