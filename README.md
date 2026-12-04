@@ -121,18 +121,133 @@ Vid första start skapar programmet databasen och lägger in exempeldata, om dat
 
 ## UML-klassdiagram
 
-<!-- Ersätt klassen Ersatt med era egna klasser och relationer. Mermaid behöver minst en klass för att rendera. -->
 ```mermaid
 classDiagram
-    class Ersatt {
-        +Egenskap
+    direction TB
+
+    class Team {
+        +ObjectId Id
+        +string Name
     }
+
+    class Player {
+        +ObjectId Id
+        +ObjectId TeamId
+        +string Position
+        +string FirstName
+        +string LastName
+        +DateOnly BirthDate
+        +int WeightKg
+        +int HeightCm
+    }
+
+    class Position {
+        +ObjectId Id
+        +string Name
+        +bool IsProtected
+    }
+
+    class Match {
+        +ObjectId Id
+        +ObjectId HomeTeamId
+        +ObjectId AwayTeamId
+        +int HomeGoals
+        +int AwayGoals
+        +DateTime Date
+        +string Note
+    }
+
+    class SquadLimit {
+        +ObjectId Id
+        +ObjectId TeamId
+        +int Season
+        +int MaxPlayers
+    }
+
+    class StandingRow {
+        +ObjectId TeamId
+        +string TeamName
+        +int Played
+        +int Won
+        +int Drawn
+        +int Lost
+        +int GoalsFor
+        +int GoalsAgainst
+        +int GoalDifference
+        +int Points
+    }
+
+    Team "1" -- "0..*" Player : har spelare
+    Team "1" -- "0..*" Match : hemmalag
+    Team "1" -- "0..*" Match : bortalag
+    Team "1" -- "0..*" SquadLimit : truppgränser
+    Team "1" -- "0..*" StandingRow : tabellrader över säsonger
+    Player ..> Position : positionens namn
+    StandingRow ..> Match : beräknas från
 ```
 
-Kort förklaring: [vad är klass, vad är relation, varför ser det ut så här?]
+Varje ruta visar en klass och dess egenskaper. Linjerna visar hur modellerna hör ihop. `1` betyder exakt ett och `0..*` betyder noll eller flera. En match har ett hemmalag och ett bortalag, så `Match` har två relationer till `Team`.
+
+Spelare, matcher och truppgränser refererar till lag via lagets ID. Spelarens position lagras som namn, och matchens anteckning är valfri. `SquadLimit` beskriver gränsen för ett lag under en säsong. `StandingRow` räknas fram från matcherna för den valda säsongen och sparas inte i databasen.
 
 ## Refactoring-logg
 
+Refaktorering av tabellsorteringen
+- Före: Två nästlade loopar jämförde tabellrader och upprepade samma platsbyte i flera grenar.:
+
+```csharp
+    for (int currentIndex = 0; currentIndex < standings.Count - 1; currentIndex++)
+        {
+            for (int comparisonIndex = currentIndex + 1; comparisonIndex < standings.Count; comparisonIndex++)
+            {
+                StandingRow firstRow = standings[currentIndex];
+                StandingRow secondRow = standings[comparisonIndex];
+
+                // Sorteringsordning: poäng, målskillnad, gjorda mål och lagnamn.
+                if (secondRow.Points > firstRow.Points)
+                {
+                    // Mer kompakt version. Behåller detta som exempel och låter resterande vara.
+                    (standings[currentIndex], standings[comparisonIndex]) = (standings[comparisonIndex], standings[currentIndex]);
+                }
+                else if (secondRow.GoalDifference > firstRow.GoalDifference && secondRow.Points == firstRow.Points)
+                {
+                    StandingRow temp = standings[currentIndex];
+                    standings[currentIndex] = standings[comparisonIndex];
+                    standings[comparisonIndex] = temp;
+                }
+                else if (secondRow.Points == firstRow.Points && secondRow.GoalDifference == firstRow.GoalDifference && secondRow.GoalsFor > firstRow.GoalsFor)
+                {
+                    StandingRow temp = standings[currentIndex];
+                    standings[currentIndex] = standings[comparisonIndex];
+                    standings[comparisonIndex] = temp;
+                }
+                else if (secondRow.Points == firstRow.Points && secondRow.GoalDifference == firstRow.GoalDifference && secondRow.GoalsFor == firstRow.GoalsFor && String.Compare(secondRow.TeamName, firstRow.TeamName, StringComparison.CurrentCultureIgnoreCase) < 0)
+                {
+                    StandingRow temp = standings[currentIndex];
+                    standings[currentIndex] = standings[comparisonIndex];
+                    standings[comparisonIndex] = temp;
+                }
+            }
+        }
+```
+- Efter: En LINQ-kedja sorterar på poäng, målskillnad, gjorda mål och lagnamn i samma ordning som tidigare.
+```csharp
+return standings
+        .OrderByDescending(row => row.Points)
+        .ThenByDescending(row => row.GoalDifference)
+        .ThenByDescending(row => row.GoalsFor)
+        .ThenBy(row => row.TeamName, StringComparer.CurrentCultureIgnoreCase)
+        .ToList();
+```
+- Varför:
+    eftersom koden uppreade sig mer eller mindre blev detta ett tydligare sätt att göra koden på, samt så behövde vi inte skriv ut detta flera gånger:
+```csharp    
+        {
+        StandingRow temp = standings[currentIndex];
+        standings[currentIndex] = standings[comparisonIndex];
+        standings[comparisonIndex] = temp;
+        }
+```
 Minst tre förbättringar i er egen kod, före och efter:
 
 ### 1. [Vad ändrade ni?]

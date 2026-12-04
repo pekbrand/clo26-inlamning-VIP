@@ -93,42 +93,14 @@ public class StandingsService(ILeagueRepository repository) : IStandingsService
             row.GoalDifference = row.GoalsFor - row.GoalsAgainst;
         }
         
-        // Jämför varje tabellrad med raderna efter den för att sortera tabellen.
-        for (int currentIndex = 0; currentIndex < standings.Count - 1; currentIndex++)
-        {
-            for (int comparisonIndex = currentIndex + 1; comparisonIndex < standings.Count; comparisonIndex++)
-            {
-                StandingRow firstRow = standings[currentIndex];
-                StandingRow secondRow = standings[comparisonIndex];
-
-                // Sorteringsordning: poäng, målskillnad, gjorda mål och lagnamn.
-                if (secondRow.Points > firstRow.Points)
-                {
-                    // Mer kompakt version. Behåller detta som exempel och låter resterande vara.
-                    (standings[currentIndex], standings[comparisonIndex]) = (standings[comparisonIndex], standings[currentIndex]);
-                }
-                else if (secondRow.GoalDifference > firstRow.GoalDifference && secondRow.Points == firstRow.Points)
-                {
-                    StandingRow temp = standings[currentIndex];
-                    standings[currentIndex] = standings[comparisonIndex];
-                    standings[comparisonIndex] = temp;
-                }
-                else if (secondRow.Points == firstRow.Points && secondRow.GoalDifference == firstRow.GoalDifference && secondRow.GoalsFor > firstRow.GoalsFor)
-                {
-                    StandingRow temp = standings[currentIndex];
-                    standings[currentIndex] = standings[comparisonIndex];
-                    standings[comparisonIndex] = temp;
-                }
-                else if (secondRow.Points == firstRow.Points && secondRow.GoalDifference == firstRow.GoalDifference && secondRow.GoalsFor == firstRow.GoalsFor && String.Compare(secondRow.TeamName, firstRow.TeamName, StringComparison.CurrentCultureIgnoreCase) < 0)
-                {
-                    StandingRow temp = standings[currentIndex];
-                    standings[currentIndex] = standings[comparisonIndex];
-                    standings[comparisonIndex] = temp;
-                }
-            }
-        }
+  
 
         // Returnerar tabellraderna i sorterad ordning.
-        return standings;
+        return standings
+        .OrderByDescending(row => row.Points)
+        .ThenByDescending(row => row.GoalDifference)
+        .ThenByDescending(row => row.GoalsFor)
+        .ThenBy(row => row.TeamName, StringComparer.CurrentCultureIgnoreCase)
+        .ToList();
     }
 }
