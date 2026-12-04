@@ -213,74 +213,80 @@ Spelare, matcher och truppgränser refererar till lag via lagets ID. Spelarens p
 
 ## Refactoring-logg
 
-Refaktorering av tabellsorteringen
-- Före: Två nästlade loopar jämförde tabellrader och upprepade samma platsbyte i flera grenar.:
+
+### 1. Förenklad tabellsortering
+
+**Problem.** `StandingsService` jämförde tabellrader i två nästlade loopar och upprepade samma platsbyte i flera grenar.
+
+**Före.** Det här platsbytet återkom i flera grenar:
 
 ```csharp
-    for (int currentIndex = 0; currentIndex < standings.Count - 1; currentIndex++)
-        {
-            for (int comparisonIndex = currentIndex + 1; comparisonIndex < standings.Count; comparisonIndex++)
-            {
-                StandingRow firstRow = standings[currentIndex];
-                StandingRow secondRow = standings[comparisonIndex];
-
-                // Sorteringsordning: poäng, målskillnad, gjorda mål och lagnamn.
-                if (secondRow.Points > firstRow.Points)
-                {
-                    // Mer kompakt version. Behåller detta som exempel och låter resterande vara.
-                    (standings[currentIndex], standings[comparisonIndex]) = (standings[comparisonIndex], standings[currentIndex]);
-                }
-                else if (secondRow.GoalDifference > firstRow.GoalDifference && secondRow.Points == firstRow.Points)
-                {
-                    StandingRow temp = standings[currentIndex];
-                    standings[currentIndex] = standings[comparisonIndex];
-                    standings[comparisonIndex] = temp;
-                }
-                else if (secondRow.Points == firstRow.Points && secondRow.GoalDifference == firstRow.GoalDifference && secondRow.GoalsFor > firstRow.GoalsFor)
-                {
-                    StandingRow temp = standings[currentIndex];
-                    standings[currentIndex] = standings[comparisonIndex];
-                    standings[comparisonIndex] = temp;
-                }
-                else if (secondRow.Points == firstRow.Points && secondRow.GoalDifference == firstRow.GoalDifference && secondRow.GoalsFor == firstRow.GoalsFor && String.Compare(secondRow.TeamName, firstRow.TeamName, StringComparison.CurrentCultureIgnoreCase) < 0)
-                {
-                    StandingRow temp = standings[currentIndex];
-                    standings[currentIndex] = standings[comparisonIndex];
-                    standings[comparisonIndex] = temp;
-                }
-            }
-        }
+StandingRow temp = standings[currentIndex];
+standings[currentIndex] = standings[comparisonIndex];
+standings[comparisonIndex] = temp;
 ```
-- Efter: En LINQ-kedja sorterar på poäng, målskillnad, gjorda mål och lagnamn i samma ordning som tidigare.
+
+**Efter.** En LINQ-kedja uttrycker hela sorteringsordningen:
+
 ```csharp
 return standings
-        .OrderByDescending(row => row.Points)
-        .ThenByDescending(row => row.GoalDifference)
-        .ThenByDescending(row => row.GoalsFor)
-        .ThenBy(row => row.TeamName, StringComparer.CurrentCultureIgnoreCase)
-        .ToList();
+    .OrderByDescending(row => row.Points)
+    .ThenByDescending(row => row.GoalDifference)
+    .ThenByDescending(row => row.GoalsFor)
+    .ThenBy(row => row.TeamName, StringComparer.CurrentCultureIgnoreCase)
+    .ToList();
 ```
-- Varför:
-    eftersom koden uppreade sig mer eller mindre blev detta ett tydligare sätt att göra koden på, samt så behövde vi inte skriv ut detta flera gånger:
-```csharp    
-        {
-        StandingRow temp = standings[currentIndex];
-        standings[currentIndex] = standings[comparisonIndex];
-        standings[comparisonIndex] = temp;
-        }
+
+**Varför blev det bättre?** Varje sorteringsnyckel anges en gång och LINQ hanterar platsbytena. Ordningen är densamma som tidigare och går att läsa direkt i kedjan.
+
+### 2. Samlad validering vid matchregistrering
+
+**Problem.** Både `MatchCreate.razor` och `MatchValidator.cs` kontrollerade att lagen fanns och att målantalet låg mellan 0 och 99. Om en regel ändrades behövde båda ställena uppdateras.
+
+**Före.** Formuläret tolkade texten och kontrollerade samtidigt det tillåtna intervallet:
+
+```csharp
+if (InputParser.TryParseInt(homeGoalsText, 0, 99, out int homeGoals))
+{
+    match.HomeGoals = homeGoals;
+}
 ```
+
+**Efter.** Formuläret kontrollerar att texten kan läsas som ett heltal:
+
+```csharp
+if (!int.TryParse(homeGoalsText, out var homeGoals))
+    validationErrors.Add("Skriv ett heltal för hemmalagets mål.");
+```
+
+När formuläret har tolkats skickar sidan matchen till tjänsten:
+
+```csharp
+if (TryRun(() => MatchService.Register(match)))
+{
+    Navigation.NavigateTo("matches");
+}
+```
+
+**Varför blev det bättre?** Formuläret hanterar inmatning som `abc`, medan `MatchValidator` hanterar matchregler, till exempel att `100` mål är för mycket och att ett lag inte får möta sig självt. `MatchService` kör reglerna före sparning.
+
+### 3. [Namn på nästa refaktorering]
+
+**Problem.** [Beskriv vad som gjorde den gamla koden svår att läsa eller ändra.]
+
+**Före.** [Visa ett kort kodutdrag.]
+
+**Efter.** [Visa motsvarande kodutdrag efter ändringen.]
+
+**Varför blev det bättre?** [Beskriv vad som blev enklare och vilket beteende ni verifierade.]
+
 Minst tre förbättringar i er egen kod, före och efter:
 
-### 1. [Vad ändrade ni?]
 
-- **Problem:**
-- **Före:**
-- **Efter:**
-- **Varför blev det bättre?**
 
-### 2. [...]
 
-### 3. [...]
+ 
+
 
 ## Fält och data
 
