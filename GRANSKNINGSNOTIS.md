@@ -37,4 +37,4 @@ Välj ett område i er egen kod som ni tycker är svagt. Skriv om det här, och 
 
 *Tidsbrist, risk för att bryta något, eller något annat? Eller: varför ändrade ni det ändå? Om ni redan har ändrat, beskriv hur.*
 
-> Tidsbrist och risk. Kontrollen fungerar och är testad. En `TeamService` skulle kräva ett nytt interface, en registrering i `Program.cs` och ändringar i sidan, alltså filer som gruppen fortfarande arbetar i just nu. Vi prioriterade att bli klara med alla krav för uppgiften innan deadline.
+> Tidsbrist och risk. Kontrollen fungerar och är testad. En `TeamService` skulle kräva ett nytt interface, en registrering i `Program.cs` och ändringar i sidan, alltså filer som gruppen fortfarande arbetar i just nu. Vi prioriterade att bli klara med alla krav för uppgiften innan peer review, koden är inte riktigt klar och har saker att förbättra innan deadline.
