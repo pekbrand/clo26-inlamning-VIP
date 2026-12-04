@@ -54,4 +54,21 @@ public class MongoLeagueRepository(SportDatabase database) : ILeagueRepository
         database.Players.UpdateMany(
             player => player.Position == fromPosition,
             Builders<Player>.Update.Set(player => player.Position, toPosition));
+
+    public List<SquadLimit> GetSquadLimits(int season) =>
+        database.SquadLimits.Find(limit => limit.Season == season).ToList();
+
+    public SquadLimit? GetSquadLimit(ObjectId teamId, int season) =>
+        database.SquadLimits.Find(limit => limit.TeamId == teamId && limit.Season == season).FirstOrDefault();
+
+    public void SaveSquadLimit(SquadLimit limit)
+    {
+        if (limit.Id == ObjectId.Empty)
+        {
+            database.SquadLimits.InsertOne(limit);
+            return;
+        }
+
+        database.SquadLimits.ReplaceOne(saved => saved.Id == limit.Id, limit);
+    }
 }

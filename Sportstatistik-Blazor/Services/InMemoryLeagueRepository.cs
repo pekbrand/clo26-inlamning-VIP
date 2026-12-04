@@ -15,6 +15,7 @@ public class InMemoryLeagueRepository : ILeagueRepository
     private readonly List<Team> _teams = new();
     private readonly List<Player> _players = new();
     private readonly List<Match> _matches = new();
+    private readonly List<SquadLimit> _squadLimits = new();
   
 
     public InMemoryLeagueRepository()
@@ -95,6 +96,23 @@ public class InMemoryLeagueRepository : ILeagueRepository
         {
             player.Position = toPosition;
         }
+    }
+
+        public List<SquadLimit> GetSquadLimits(int season) =>
+        _squadLimits.Where(limit => limit.Season == season).ToList();
+
+    public SquadLimit? GetSquadLimit(ObjectId teamId, int season) =>
+        _squadLimits.FirstOrDefault(limit => limit.TeamId == teamId && limit.Season == season);
+
+    public void SaveSquadLimit(SquadLimit limit)
+    {
+        if (limit.Id == ObjectId.Empty)
+        {
+            limit.Id = ObjectId.GenerateNewId();
+        }
+
+        _squadLimits.RemoveAll(saved => saved.Id == limit.Id);
+        _squadLimits.Add(limit);
     }
 
     // Exempeldata, så att det finns något att titta på direkt.
