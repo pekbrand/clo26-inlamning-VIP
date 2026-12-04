@@ -20,7 +20,7 @@ else
 {
     <table class="table">
         <thead>
-            <tr><th>Hemmalag</th><th>Bortalag</th><th>Resultat</th><th></th></tr>
+            <tr><th>Hemmalag</th><th>Bortalag</th><th>Datum</th><th>Resultat</th><th></th></tr>
         </thead>
         <tbody>
             @foreach (Match match in matches)
@@ -30,6 +30,7 @@ else
                     <td>@TeamName(match.HomeTeamId)</td>
                     <td>@TeamName(match.AwayTeamId)</td>
                     <td>@Formatter.FormatResult(match.HomeGoals, match.AwayGoals)</td>
+                    <td>@match.Date.ToString("yyyy-MM-dd")</td>
                     <td class="text-end">
                         @if (pendingDelete?.Id == match.Id)
                         {
