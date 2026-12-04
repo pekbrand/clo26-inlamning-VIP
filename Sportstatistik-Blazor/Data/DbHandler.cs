@@ -31,4 +31,7 @@ public sealed class SportDatabase
 
     public IMongoCollection<Position> Positions =>
         _database.GetCollection<Position>("positions");
+
+    public IMongoCollection<SquadLimit> SquadLimits =>
+        _database.GetCollection<SquadLimit>("squadLimits");
 }

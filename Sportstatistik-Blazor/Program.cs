@@ -36,7 +36,7 @@ builder.Services.AddSingleton<ILeagueRepository, MongoLeagueRepository>();
 // De här ska ni bygga. Tills dess visar sidorna demodata eller "Inte implementerat ännu".
 builder.Services.AddSingleton<IStandingsService, StandingsService>();
 builder.Services.AddSingleton<IPositionService, PositionService>();
-builder.Services.AddSingleton<IPlayerCountService, PlayerCountService>();
+builder.Services.AddSingleton<ISquadWarningObserver, SquadWarningLogger>();
 builder.Services.AddSingleton<ISquadLimitService, SquadLimitService>();
 builder.Services.AddSingleton<IResultFormatter, ResultFormatter>();
 builder.Services.AddScoped<IMatchValidator, MatchValidator>();
