@@ -11,9 +11,11 @@ namespace Sportstatistik.Services;
 /// </summary>
 public class InMemoryLeagueRepository : ILeagueRepository
 {
+    private readonly List<Position> _positions = new();
     private readonly List<Team> _teams = new();
     private readonly List<Player> _players = new();
     private readonly List<Match> _matches = new();
+    private readonly List<SquadLimit> _squadLimits = new();
   
 
     public InMemoryLeagueRepository()
@@ -28,7 +30,11 @@ public class InMemoryLeagueRepository : ILeagueRepository
 
     public void AddTeam(Team team)
     {
-        // Du behöver bygga ut detta mer: fundera på om två lag får heta samma sak.
+        if (_teams.Any(existing => existing.Name == team.Name))
+        {
+            throw new ArgumentException($"Det finns redan ett lag som heter {team.Name}.");
+        }
+        
         if (team.Id == ObjectId.Empty)
         {
             team.Id = ObjectId.GenerateNewId();
@@ -69,6 +75,45 @@ public class InMemoryLeagueRepository : ILeagueRepository
 
     public void DeleteMatch(ObjectId id) =>
     _matches.RemoveAll(match => match.Id == id);
+    
+    public List<Position> GetAllPositions() => _positions.ToList();
+
+    public void AddPosition(Position position)
+    {
+        if (position.Id == ObjectId.Empty)
+        {
+            position.Id = ObjectId.GenerateNewId();
+        }
+        _positions.Add(position);
+    }
+
+    public void DeletePosition(ObjectId id) =>
+        _positions.RemoveAll(position => position.Id == id);
+
+    public void MovePlayersToPosition(string fromPosition, string toPosition)
+    {
+        foreach (var player in _players.Where(player => player.Position == fromPosition))
+        {
+            player.Position = toPosition;
+        }
+    }
+
+        public List<SquadLimit> GetSquadLimits(int season) =>
+        _squadLimits.Where(limit => limit.Season == season).ToList();
+
+    public SquadLimit? GetSquadLimit(ObjectId teamId, int season) =>
+        _squadLimits.FirstOrDefault(limit => limit.TeamId == teamId && limit.Season == season);
+
+    public void SaveSquadLimit(SquadLimit limit)
+    {
+        if (limit.Id == ObjectId.Empty)
+        {
+            limit.Id = ObjectId.GenerateNewId();
+        }
+
+        _squadLimits.RemoveAll(saved => saved.Id == limit.Id);
+        _squadLimits.Add(limit);
+    }
 
     // Exempeldata, så att det finns något att titta på direkt.
     // Er riktiga databas ska seeda sig själv på samma sätt vid första start, om den är tom.

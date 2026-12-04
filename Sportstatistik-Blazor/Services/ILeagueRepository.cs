@@ -8,9 +8,9 @@ namespace Sportstatistik.Services;
 /// </summary>
 public interface ILeagueRepository
 {
-List<Team> GetAllTeams();
-Team? GetTeam(ObjectId id);
-void AddTeam(Team team);
+    List<Team> GetAllTeams();
+    Team? GetTeam(ObjectId id);
+    void AddTeam(Team team);
 
     List<Player> GetPlayers(ObjectId teamId);
     void AddPlayer(Player player);
@@ -20,5 +20,14 @@ void AddTeam(Team team);
     void AddMatch(Match match);
     void DeleteMatch(ObjectId id);
 
-    // Du behöver bygga ut detta mer: metoder för positioner och truppgränser när ni sparar dem i databasen.
+    List<Position> GetAllPositions();
+    void AddPosition(Position position);
+    void DeletePosition(ObjectId id);
+    void MovePlayersToPosition(string fromPosition, string toPosition);
+
+    List<SquadLimit> GetSquadLimits(int season);
+    SquadLimit? GetSquadLimit(ObjectId teamId, int season);
+
+    /// <summary>Lägger till gränsen om den är ny (Id saknas), annars ersätts den sparade.</summary>
+    void SaveSquadLimit(SquadLimit limit);
 }

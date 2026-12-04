@@ -115,36 +115,178 @@ Vid första start skapar programmet databasen och lägger in exempeldata, om dat
 
 ## Upplägg
 
-- **Gränssnitt:** [konsol / Blazor / MVC]
-- **Databas:** [SQLite / MySQL / SQL Server / PostgreSQL / MongoDB / minnesdatabas]
-- **App:** [kort beskrivning]
+- **Gränssnitt:** Blazor, en webbapp som körs i webbläsaren.
+- **Databas:** MongoDB, i en gemensam molndatabas på MongoDB Atlas. Connectionstringen läses från user-secrets (DB_CONNECTION).
+- **App:** Sportstatistik för S/K Ummis AB:s korpserie i fotboll. Man registrerar lag, spelare och matcher, ser seriens tabell per säsong och får en varning när ett lag närmar sig truppgränsen.
+
+### Gränssnittsplan
+
+```mermaid
+flowchart TD
+Hem["Hem /"]
+
+    Hem --> Lag["Lag /teams<br/>se alla lag, lägg till lag"]
+    Lag --> EttLag["Ett lag /teams/id<br/>se spelare, lägg till spelare"]
+
+    Hem --> Matcher["Matcher /matches<br/>se matcher, ta bort match (j/n)"]
+    Matcher --> Registrera["Registrera match /matches/create<br/>lag, mål, datum, anteckning"]
+
+    Hem --> Tabell["Tabell /standings<br/>välj säsong"]
+    Hem --> Positioner["Positioner /positions<br/>lägg till egen, ta bort (inte Övrigt)"]
+    Hem --> Trupp["Truppgränser /squadlimits<br/>max antal spelare per lag och säsong"]
+
+    Registrera -. "uppdaterar" .-> Tabell
+    EttLag -. "varning vid 80 % och 100 %" .-> Trupp
+    Positioner -. "spelare flyttas till Övrigt" .-> EttLag
+```
 
 ## UML-klassdiagram
 
-<!-- Ersätt klassen Ersatt med era egna klasser och relationer. Mermaid behöver minst en klass för att rendera. -->
 ```mermaid
 classDiagram
-    class Ersatt {
-        +Egenskap
+    direction TB
+
+    class Team {
+        +ObjectId Id
+        +string Name
     }
+
+    class Player {
+        +ObjectId Id
+        +ObjectId TeamId
+        +string Position
+        +string FirstName
+        +string LastName
+        +DateOnly BirthDate
+        +int WeightKg
+        +int HeightCm
+    }
+
+    class Position {
+        +ObjectId Id
+        +string Name
+        +bool IsProtected
+    }
+
+    class Match {
+        +ObjectId Id
+        +ObjectId HomeTeamId
+        +ObjectId AwayTeamId
+        +int HomeGoals
+        +int AwayGoals
+        +DateTime Date
+        +string Note
+    }
+
+    class SquadLimit {
+        +ObjectId Id
+        +ObjectId TeamId
+        +int Season
+        +int MaxPlayers
+    }
+
+    class StandingRow {
+        +ObjectId TeamId
+        +string TeamName
+        +int Played
+        +int Won
+        +int Drawn
+        +int Lost
+        +int GoalsFor
+        +int GoalsAgainst
+        +int GoalDifference
+        +int Points
+    }
+
+    Team "1" -- "0..*" Player : har spelare
+    Team "1" -- "0..*" Match : hemmalag
+    Team "1" -- "0..*" Match : bortalag
+    Team "1" -- "0..*" SquadLimit : truppgränser
+    Team "1" -- "0..*" StandingRow : tabellrader över säsonger
+    Player ..> Position : positionens namn
+    StandingRow ..> Match : beräknas från
 ```
 
-Kort förklaring: [vad är klass, vad är relation, varför ser det ut så här?]
+Varje ruta visar en klass och dess egenskaper. Linjerna visar hur modellerna hör ihop. `1` betyder exakt ett och `0..*` betyder noll eller flera. En match har ett hemmalag och ett bortalag, så `Match` har två relationer till `Team`.
+
+Spelare, matcher och truppgränser refererar till lag via lagets ID. Spelarens position lagras som namn, och matchens anteckning är valfri. `SquadLimit` beskriver gränsen för ett lag under en säsong. `StandingRow` räknas fram från matcherna för den valda säsongen och sparas inte i databasen.
 
 ## Refactoring-logg
 
+
+### 1. Förenklad tabellsortering
+
+**Problem.** `StandingsService` jämförde tabellrader i två nästlade loopar och upprepade samma platsbyte i flera grenar.
+
+**Före.** Det här platsbytet återkom i flera grenar:
+
+```csharp
+StandingRow temp = standings[currentIndex];
+standings[currentIndex] = standings[comparisonIndex];
+standings[comparisonIndex] = temp;
+```
+
+**Efter.** En LINQ-kedja uttrycker hela sorteringsordningen:
+
+```csharp
+return standings
+    .OrderByDescending(row => row.Points)
+    .ThenByDescending(row => row.GoalDifference)
+    .ThenByDescending(row => row.GoalsFor)
+    .ThenBy(row => row.TeamName, StringComparer.CurrentCultureIgnoreCase)
+    .ToList();
+```
+
+**Varför blev det bättre?** Varje sorteringsnyckel anges en gång och LINQ hanterar platsbytena. Ordningen är densamma som tidigare och går att läsa direkt i kedjan.
+
+### 2. Samlad validering vid matchregistrering
+
+**Problem.** Både `MatchCreate.razor` och `MatchValidator.cs` kontrollerade att lagen fanns och att målantalet låg mellan 0 och 99. Om en regel ändrades behövde båda ställena uppdateras.
+
+**Före.** Formuläret tolkade texten och kontrollerade samtidigt det tillåtna intervallet:
+
+```csharp
+if (InputParser.TryParseInt(homeGoalsText, 0, 99, out int homeGoals))
+{
+    match.HomeGoals = homeGoals;
+}
+```
+
+**Efter.** Formuläret kontrollerar att texten kan läsas som ett heltal:
+
+```csharp
+if (!int.TryParse(homeGoalsText, out var homeGoals))
+    validationErrors.Add("Skriv ett heltal för hemmalagets mål.");
+```
+
+När formuläret har tolkats skickar sidan matchen till tjänsten:
+
+```csharp
+if (TryRun(() => MatchService.Register(match)))
+{
+    Navigation.NavigateTo("matches");
+}
+```
+
+**Varför blev det bättre?** Formuläret hanterar inmatning som `abc`, medan `MatchValidator` hanterar matchregler, till exempel att `100` mål är för mycket och att ett lag inte får möta sig självt. `MatchService` kör reglerna före sparning.
+
+### 3. [Namn på nästa refaktorering]
+
+**Problem.** [Beskriv vad som gjorde den gamla koden svår att läsa eller ändra.]
+
+**Före.** [Visa ett kort kodutdrag.]
+
+**Efter.** [Visa motsvarande kodutdrag efter ändringen.]
+
+**Varför blev det bättre?** [Beskriv vad som blev enklare och vilket beteende ni verifierade.]
+
 Minst tre förbättringar i er egen kod, före och efter:
 
-### 1. [Vad ändrade ni?]
 
-- **Problem:**
-- **Före:**
-- **Efter:**
-- **Varför blev det bättre?**
 
-### 2. [...]
 
-### 3. [...]
+ 
+
 
 ## Fält och data
 

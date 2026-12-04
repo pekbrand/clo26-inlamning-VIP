@@ -4,11 +4,12 @@
 
 ## Grupp
 
-- **Gruppnamn:**
-- **Projekt:** (Hushållsbudget, Träningsbok, Sportstatistik eller Recept)
-- **Databas:** (SQLite, MySQL, SQL Server, PostgreSQL, MongoDB eller minnesdatabas, och kort varför)
+- **Gruppnamn:*VIP*
+- **Projekt:** Sportstatistik BLAZOR
+- **Databas:** MongoDB, kul att testa något nytt, också bra att servern ligger online.
 - **Databastyp i Inlämning 1 (fil eller server, för varje person):** (måste skilja sig från er databastyp nu)
-- **Gränssnitt:** (konsol, Blazor eller MVC)
+Philip - Sqlite fildatabas
+- **Gränssnitt:** Blazor
 
 ## Medlemmar
 
@@ -39,7 +40,8 @@ Skriv in varje persons git-namn exakt som det står i `git config user.name`. Sk
 
 Skriv minst fem regler som ni faktiskt kommer att följa.
 
-1. Hur ofta ni syncar (datum/tid): vid varje klar upp uppgift så psuhar vi mot våran egna branch
+1. Hur ofta ni syncar (datum/tid): 
+vid varje klar upp uppgift så psuhar vi mot våran egna branch
 2. Hur ni gör branch och merge (till exempel en branch per uppgift, och ingen push direkt på `main` utan att den andra läst):
 
 Vi kommer försöka göra branches för varje uppgift men vi har sagt att det är okej att göra flera uppgifter i en branch, Viktigt att se till med bra namn givning så att det är lätt för dem andra i projektat att se förändringarna som gjorts.

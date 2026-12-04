@@ -3,6 +3,7 @@
 @using MongoDB.Bson
 @inherits PageBase
 @inject ILeagueRepository Repository
+@inject IMatchService MatchService
 @inject NavigationManager Navigation
 
 <PageTitle>Registrera match</PageTitle>
@@ -98,50 +99,36 @@
     private void Save()
     {
         validationErrors.Clear();
-            if (!ObjectId.TryParse(homeTeamId, out var homeId) ||
-            !ObjectId.TryParse(awayTeamId, out var awayId) ||
-            Repository.GetTeam(homeId) is null ||
-            Repository.GetTeam(awayId) is null)
-        {
-            validationErrors.Add("Välj både hemmalag och bortalag.");
-            return;
-        }
 
-        var match = new Match { HomeTeamId = homeId, AwayTeamId = awayId };
-     
-        if (InputParser.TryParseInt(homeGoalsText, 0, 99, out int homeGoals))
-        {
-            match.HomeGoals = homeGoals;
-        }
-        else
-        {
-            validationErrors.Add($"\"{homeGoalsText}\" är inget giltigt antal mål hemma. Skriv ett heltal mellan 0 och 99.");
-        }
-        if (InputParser.TryParseInt(awayGoalsText, 0, 99, out int awayGoals))
-        {
-            match.AwayGoals = awayGoals;
-        }
-        else
-        {
-            validationErrors.Add($"\"{awayGoalsText}\" är inget giltigt antal mål borta. Skriv ett heltal mellan 0 och 99.");
-        }
-        if (matchDate is null)
-        {
+        if (!ObjectId.TryParse(homeTeamId, out var homeId))
+            validationErrors.Add("Välj ett hemmalag.");
+
+        if (!ObjectId.TryParse(awayTeamId, out var awayId))
+            validationErrors.Add("Välj ett bortalag.");
+
+        if (!int.TryParse(homeGoalsText, out var homeGoals))
+            validationErrors.Add("Skriv ett heltal för hemmalagets mål.");
+
+        if (!int.TryParse(awayGoalsText, out var awayGoals))
+            validationErrors.Add("Skriv ett heltal för bortalagets mål.");
+
+        if (matchDate is not DateTime date)
             validationErrors.Add("Välj ett datum för matchen.");
-        }
-        else
-        {
-            match.Date = DateTime.SpecifyKind(matchDate.Value, DateTimeKind.Utc);
-        }
-        match.Note = noteText;
-        
-        if (validationErrors.Count > 0)
-        {
-            return;
-        }
 
-        // Ingen kontroll av att ett lag möter sig självt här: den regeln hör hemma i repository eller service.
-        if (TryRun(() => Repository.AddMatch(match)))
+        if (validationErrors.Count > 0)
+            return;
+
+        var match = new Match
+        {
+            HomeTeamId = homeId,
+            AwayTeamId = awayId,
+            HomeGoals = homeGoals,
+            AwayGoals = awayGoals,
+            Date = matchDate.GetValueOrDefault(),
+            Note = noteText
+        };
+
+        if (TryRun(() => MatchService.Register(match)))
         {
             Navigation.NavigateTo("matches");
         }
