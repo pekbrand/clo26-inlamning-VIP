@@ -17,5 +17,5 @@ public interface ISquadLimitService
     /// Anropas efter att en spelare lagts till. Returnerar de varningar användaren ska se,
     /// till exempel "Ummis IF är på 80 % av truppgränsen". Tom lista betyder inga varningar.
     /// </summary>
-    List<string> CheckSquadLimit(ObjectId teamId, int season);
+    List<string> CheckSquadLimit(ObjectId teamId, int season, int playerCountBefore, int playerCountAfter);
 }

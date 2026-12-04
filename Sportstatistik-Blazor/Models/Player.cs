@@ -14,7 +14,7 @@ public class Player
     public string Position { get; set; } = "";
     public string FirstName { get; set; } = "";
     public string LastName { get; set; } = "";
-    public DateOnly BirthDate { get; set; }
+    public DateOnly? BirthDate { get; set; }
     public int WeightKg { get; set; }
     public int HeightCm { get; set; }
 
