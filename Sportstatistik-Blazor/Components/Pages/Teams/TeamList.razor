@@ -2,6 +2,7 @@
 @using  MongoDB.Bson
 @inherits PageBase
 @inject ILeagueRepository Repository
+@inject IPlayerCountService PlayerCountService
 
 <PageTitle>Lag</PageTitle>
 
@@ -54,7 +55,7 @@ else
     private void LoadTeams()
     {
         teams = TryGet(Repository.GetAllTeams, new List<Team>());
-        playerCounts = teams.ToDictionary(t => t.Id, t => TryGet(() => Repository.GetPlayers(t.Id).Count, 0));
+        playerCounts = teams.ToDictionary(t => t.Id, t => TryGet(() => PlayerCountService.GetPlayerCount(t.Id), 0));
     }
 
     private void AddTeam()
