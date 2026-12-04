@@ -38,6 +38,8 @@ builder.Services.AddSingleton<IStandingsService, StandingsService>();
 builder.Services.AddSingleton<IPositionService, PositionService>();
 builder.Services.AddSingleton<ISquadLimitService, SquadLimitService>();
 builder.Services.AddSingleton<IResultFormatter, ResultFormatter>();
+builder.Services.AddScoped<IMatchValidator, MatchValidator>();
+builder.Services.AddScoped<IMatchService, MatchService>();
 
 builder.Services.AddRazorComponents()
     .AddInteractiveServerComponents();
