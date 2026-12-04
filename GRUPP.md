@@ -4,11 +4,12 @@
 
 ## Grupp
 
-- **Gruppnamn:**
-- **Projekt:** (Hushållsbudget, Träningsbok, Sportstatistik eller Recept)
-- **Databas:** (SQLite, MySQL, SQL Server, PostgreSQL, MongoDB eller minnesdatabas, och kort varför)
+- **Gruppnamn:*VIP*
+- **Projekt:** Sportstatistik BLAZOR
+- **Databas:** MongoDB, kul att testa något nytt, också bra att servern ligger online.
 - **Databastyp i Inlämning 1 (fil eller server, för varje person):** (måste skilja sig från er databastyp nu)
-- **Gränssnitt:** (konsol, Blazor eller MVC)
+Philip - Sqlite fildatabas
+- **Gränssnitt:** Blazor
 
 ## Medlemmar
 
