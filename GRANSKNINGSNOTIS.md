@@ -1,7 +1,7 @@
 # Granskningsnotis (F4)
 
-**Grupp:**
-**Datum:**
+**Grupp:** VIP
+**Datum:** 2026-12-03
 
 ---
 
@@ -11,22 +11,30 @@ Välj ett område i er egen kod som ni tycker är svagt. Skriv om det här, och 
 
 *Vilken fil, klass eller metod? Visa med en kort kodrad eller sökväg.*
 
+> Kontrollen att två lag inte får heta samma sak, i `AddTeam` finns i både `Services/MongoLeagueRepository.cs` och `Services/InMemoryLeagueRepository.cs`:
 >
+> ```csharp
+> throw new ArgumentException($"Det finns redan ett lag som heter {team.Name}.");
+> ```
 
 ## Vad är svagt?
 
 *Vilken princip från kursen bryts? (SRP, DRY, KISS, namngivning, koppling, felhantering, eller något annat.)*
 
+> **DRY:** samma regel och samma felmeddelande finns på två ställen. Ändrar vi regeln, till exempel så att "ummis if" och "Ummis IF" räknas som samma lag, måste vi komma ihåg att ändra i båda filerna.
 >
+> **SRP:** regeln är en affärsregel, men den ligger i repositoryt, som egentligen bara ska spara och hämta data. För positioner ligger samma sorts regel i `PositionService`, så koden är inte konsekvent.
 
 ## Vad skulle behöva ändras?
 
 *Konkret. Vad skulle ni göra, och i vilken ordning?*
 
->
+> 1. Skapa en `TeamService` med en metod `Add(string name)` som kontrollerar tomt namn och dubbletter, på samma sätt som `PositionService.Add`.
+> 2. Ta bort kontrollen ur båda repository-klasserna, så att `AddTeam` bara sparar.
+> 3. Låt sidan `TeamList.razor` anropa `TeamService` i stället för repositoryt direkt.
 
 ## Varför har ni inte ändrat det än?
 
 *Tidsbrist, risk för att bryta något, eller något annat? Eller: varför ändrade ni det ändå? Om ni redan har ändrat, beskriv hur.*
 
->
+> Tidsbrist och risk. Kontrollen fungerar och är testad. En `TeamService` skulle kräva ett nytt interface, en registrering i `Program.cs` och ändringar i sidan, alltså filer som gruppen fortfarande arbetar i just nu. Vi prioriterade att bli klara med alla krav för uppgiften innan peer review, koden är inte riktigt klar och har saker att förbättra innan deadline.
