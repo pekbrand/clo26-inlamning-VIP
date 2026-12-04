@@ -3,6 +3,7 @@
 @using MongoDB.Bson
 @inherits PageBase
 @inject ILeagueRepository Repository
+@inject IMatchService MatchService
 @inject NavigationManager Navigation
 
 <PageTitle>Registrera match</PageTitle>
@@ -141,9 +142,9 @@
         }
 
         // Ingen kontroll av att ett lag möter sig självt här: den regeln hör hemma i repository eller service.
-        if (TryRun(() => Repository.AddMatch(match)))
-        {
-            Navigation.NavigateTo("matches");
-        }
+    if (TryRun(() => MatchService.Register(match)))
+    {
+        Navigation.NavigateTo("matches");
+    }
     }
 }
