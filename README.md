@@ -37,79 +37,48 @@ Koden ska följa Clean Code, DRY, SRP och SoC. Namn på klasser, metoder, variab
 
 ## Så kör du projektet
 
-### Databas
+Programmet är en Blazor-webbapp som sparar allt i **MongoDB**. Du behöver ingen tillgång till vår databas: programmet fungerar mot vilken MongoDB som helst, och bygger och fyller databasen själv första gången det startar.
 
-Ni väljer databas själva: SQLite, MySQL, SQL Server, PostgreSQL, MongoDB eller en minnesdatabas. Motivera valet i reflektionen. Läraren kör er kod mot en egen, tom databas, så er kod måste bygga och seeda allt själv.
+### Det här behöver du
 
-**A. SQLite (en fil, ingen server).** Enklast att komma igång med:
-```bash
-dotnet add package Microsoft.EntityFrameworkCore.Sqlite
-```
-Connectionstringen blir till exempel `Data Source=projekt.db`. Använd en **relativ** sökväg, inte `C:\...`.
+- **.NET 10 SDK** (`dotnet --version` ska visa 10.x)
+- **Docker Desktop** (för en lokal MongoDB), eller ett eget gratiskonto på MongoDB Atlas
 
-**B. MongoDB lokalt med Docker** (kräver Docker Desktop eller Docker Engine):
+### 1. Starta en tom MongoDB
+
 ```bash
 docker run -d -p 27017:27017 --name mongo mongo:latest
-dotnet add package MongoDB.Driver
-```
-Connectionstringen blir `mongodb://localhost:27017`.
-
-**C. MongoDB Atlas i molnet** (gratis konto, ingen installation):
-1. Skapa ett konto på [mongodb.com/atlas](https://www.mongodb.com/cloud/atlas/register).
-2. Skapa ett gratiskluster (M0). Välj närmaste region.
-3. Under **Database Access**: skapa en databasanvändare med ett eget lösenord. Spara lösenordet.
-4. Under **Network Access**: lägg till er egen IP-adress (**Add Current IP Address**).
-5. Under **Database → Connect → Drivers**: kopiera connectionstringen. Den börjar med `mongodb+srv://`. Byt ut `<password>` mot ert lösenord.
-6. Installera drivrutinen: `dotnet add package MongoDB.Driver`.
-
-Atlas gränssnitt ändras ibland, så gå efter de rubriker som finns där.
-
-**D. MySQL med Docker:**
-```bash
-docker run -d --name mysql -e MYSQL_ROOT_PASSWORD=<ert lösenord> -p 3306:3306 mysql:8
-dotnet add package Pomelo.EntityFrameworkCore.MySql
-```
-Connectionstringen blir till exempel `server=localhost;port=3306;user=root;password=<ert lösenord>;database=projekt`.
-
-**E. PostgreSQL med Docker:**
-```bash
-docker run -d --name postgres -e POSTGRES_PASSWORD=<ert lösenord> -p 5432:5432 postgres:16
-dotnet add package Npgsql.EntityFrameworkCore.PostgreSQL
-```
-Connectionstringen blir till exempel `Host=localhost;Port=5432;Username=postgres;Password=<ert lösenord>;Database=projekt`.
-
-**F. SQL Server med Docker:**
-```bash
-docker run -d --name sqlserver -e ACCEPT_EULA=Y -e MSSQL_SA_PASSWORD=<ett starkt lösenord> -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest
-dotnet add package Microsoft.EntityFrameworkCore.SqlServer
-```
-Connectionstringen blir till exempel `Server=localhost,1433;User Id=sa;Password=<ett starkt lösenord>;TrustServerCertificate=True;Database=projekt`.
-
-**G. Minnesdatabas (EF Core InMemory).** Data försvinner när programmet stängs, så programmet bygger och seedar vid varje start:
-```bash
-dotnet add package Microsoft.EntityFrameworkCore.InMemory
 ```
 
-Lösenorden ovan är platshållare. Lägg dem aldrig i koden eller i repot, bara i user-secrets.
+### 2. Spara connectionstringen i user-secrets
 
-### Connectionstring (user-secrets)
-
-Connectionstringen ligger aldrig i koden, aldrig i repot och aldrig i zippen. Den sparas i en secrets-fil på er dator:
+Connectionstringen ligger aldrig i koden, i repot eller i zippen. Den sparas i en secrets-fil på din egen dator, under nyckeln `DB_CONNECTION`. Kör från mappen där `Projekt.slnx` ligger:
 
 ```bash
-dotnet user-secrets init --project <ert projekt>
-dotnet user-secrets set "DB_CONNECTION" "<er connectionstring>" --project <ert projekt>
+dotnet user-secrets set "DB_CONNECTION" "mongodb://localhost:27017" --project Sportstatistik-Blazor
 ```
 
-Läraren kör er kod mot sin egen Docker-server och sätter connectionstringen själv. Ni lämnar ingen connectionstring. Er kod måste därför bygga och seeda hela databasen själv vid första start.
+Använder du Atlas i stället: byt `mongodb://localhost:27017` mot din egen connectionstring, som börjar med `mongodb+srv://`.
 
-### Starta programmet
+### 3. Starta programmet
 
 ```bash
-dotnet run --project <ert projekt, till exempel Hushallsbudget>
+dotnet run --project Sportstatistik-Blazor
 ```
 
-Vid första start skapar programmet databasen och lägger in exempeldata, om databasen är tom.
+Öppna sedan adressen som skrivs ut i terminalen, till exempel `http://localhost:5201`.
+
+### Vad händer vid första start?
+
+- Programmet skapar databasen `sportstatistik` och dess collections.
+- Om databasen är tom läggs exempeldata in: fyra lag, deras spelare och sex matcher.
+- Standardpositionerna (Målvakt, Back, Mittfält, Forward, Övrigt) läggs in första gången sidan **Positioner** öppnas.
+- **Truppgränser** läggs inte in automatiskt. Sätt en gräns på sidan **Truppgränser** för att se varningen vid 80 % och 100 %.
+
+### Om något går fel
+
+- **"DB_CONNECTION saknas"**: steg 2 är inte gjort, eller kördes från fel mapp.
+- **Programmet hänger eller får timeout vid start**: MongoDB körs inte. Kontrollera med `docker ps` att containern `mongo` är igång.
 
 ---
 
