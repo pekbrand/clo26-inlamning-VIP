@@ -129,7 +129,7 @@ classDiagram
         +string Position
         +string FirstName
         +string LastName
-        +DateOnly BirthDate
+        +DateOnly? BirthDate
         +int WeightKg
         +int HeightCm
     }
@@ -294,7 +294,7 @@ Gå igenom varje fält i datamodellen. Behåll de fält programmet behöver och 
 | Player| LastName| Behålls| Inget krav men skiljer åt spelare med samma förnamn i listor.                                 |
 | Player| BirthDate| Behålls| Inget krav men vanlig spelarinformation i en serie. Inte känslig persondata|
 | Player| WeightKg| Behålls| Inget krav. Ganska vanlig information att ha om spelare.|
-| Player| HeightCm   | Behålls| Inget krav men vanlig spelarinformation. Visas på lagsidan.                                     |
+| Player| HeightCm   | Behålls| Inget krav men vanlig spelarinformation. Fylls i när en spelare läggs till.                                     |
 | Player| HairColor  | Tas bort| Används inte av någon funktion i beställningen. Data som inte behövs ska inte sparas (dataminimering, GDPR).                              |
 | Player| Religion    | Tas bort| Används inte av någon funktion. Dessutom känslig persondata enligt GDPR, som inte får sparas utan tungt vägande skäl.   |
 | Position | Id | Behålls | Unik nyckel i MongoDB (_id). |

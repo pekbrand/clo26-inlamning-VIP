@@ -58,8 +58,6 @@ public class InMemoryLeagueRepository : ILeagueRepository
 
     public void AddMatch(Match match)
     {
-        // Du behöver bygga ut detta mer: ett lag får inte möta sig självt (story 6).
-        // Kasta ArgumentException med ett meddelande på svenska, så visar sidan texten.
         if (match.Id == ObjectId.Empty)
         {
             match.Id = ObjectId.GenerateNewId();

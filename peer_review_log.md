@@ -14,7 +14,7 @@
 | Granskare (grupp, personer) | Hells Kitchen, Raman Tajerian, Martin Bäcklund |
 | Datum för granskningen |2026-12-06 |
 | Granskaren har bjudits in som medarbetare (ja/nej) |ja|
-| Granskningen klar och godkänd av den granskade gruppen (ja/nej, datum) | |
+| Granskningen klar och godkänd av den granskade gruppen (ja/nej, datum) | ja, 2026-12-06 |
 
 **Regel:** en annan grupp måste granska det slutliga resultatet. Två grupper får inte granska varandra.
 
@@ -47,27 +47,13 @@ Testade utan anmärkning (2026-12-03, David): Story 1 (registrera match, tabelle
 
 ## Detaljer per ärende
 
-Kopiera blocket nedan för varje ärende. Fyll i så mycket som ni kan. Ett kort svar är bättre än ingen logg.
-
-### P1: rubrik
-
-- **Typ:**
-- **Hittad av:**
-- **Datum:**
-- **Steg för att återskapa:**
-- **Förväntat:**
-- **Faktiskt:**
-- **Fel-meddelande (om något):**
-- **Orsak (om ni vet den):**
-- **Åtgärd:** vad ni ändrade, och i vilken commit (hash eller länk).
-- **Verifierad av:** vem som kontrollerade att det fungerar, och hur.
-- **Status:** öppen / löst / accepterat (och varför, om accepterat).
+Detaljerna för varje ärende (steg, förväntat resultat, orsak, åtgärd och commit) står i tabellen ovan.
 
 ---
 
 ## Sammanfattning
 
-- Antal ärenden totalt:
-- Antal lösta:
-- Antal accepterade (kvar, med motivering):
-- Vad tog längst tid, och vad skulle ni göra annorlunda nästa gång:
+- Antal ärenden totalt: 7 (P1–P7)
+- Antal lösta: 7
+- Antal accepterade (kvar, med motivering): 0
+- Vad tog längst tid, och vad skulle ni göra annorlunda nästa gång: Bytet från `int` till `ObjectId` tog längst tid, eftersom projektet inte byggde förrän alla delar (modeller, repository, services och sidor) var uppdaterade. Nästa gång skulle vi bestämma datatyper och databas innan vi börjar koda, och testa varje story direkt när en funktion är klar.

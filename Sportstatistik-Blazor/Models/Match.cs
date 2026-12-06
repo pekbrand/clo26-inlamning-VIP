@@ -14,8 +14,4 @@ public class Match
     public int AwayGoals { get; set; }
     public DateTime Date { get; set; }
     public string? Note { get; set; }
-
-    // Du behöver bygga ut detta mer.
-    // Fundera på om ni vill spara lagens namn här, eller slå upp dem via HomeTeamId och AwayTeamId.
-    // När ni lägger till fälten: uppdatera även formuläret i Components/Pages/Matches/MatchCreate.razor så att användaren kan fylla i dem.
 }
