@@ -17,7 +17,4 @@ public class Player
     public DateOnly? BirthDate { get; set; }
     public int WeightKg { get; set; }
     public int HeightCm { get; set; }
-
-    // Du behöver bygga ut detta mer.
-    // Fundera på om ni vill spara positionens namn här, eller ett PositionId.
 }

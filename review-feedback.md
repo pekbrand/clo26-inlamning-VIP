@@ -1,7 +1,7 @@
 # Peer review
 
 **Reviewed by:** Martin
-**Approved by:**
+**Approved by:** VIP (2026-12-06)
 **Granskad grupp:** VIP
 
 ## Styrkor (tre, med exempel från koden)

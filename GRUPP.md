@@ -4,7 +4,7 @@
 
 ## Grupp
 
-- **Gruppnamn:*VIP*
+- **Gruppnamn:** VIP
 - **Projekt:** Sportstatistik BLAZOR
 - **Databas:** MongoDB, kul att testa något nytt, också bra att servern ligger online.
 - **Databastyp i Inlämning 1 (fil eller server, för varje person):** (måste skilja sig från er databastyp nu)
