@@ -20,7 +20,7 @@ public class PositionService(ILeagueRepository repository) : IPositionService
 
         name = name.Trim();
 
-        if (repository.GetAllPositions().Any(position => position.Name == name))
+        if (repository.GetAllPositions().Any(position => position.Name.Equals(name, StringComparison.OrdinalIgnoreCase)))
         {
             throw new ArgumentException($"Positionen \"{name}\" finns redan.");
         }
