@@ -10,8 +10,8 @@
 
 | Fält | Värde |
 |------|-------|
-| Granskad grupp (ni) | |
-| Granskare (Hells Kitchen, Raman Tajerian, Martin Bäcklund) | |
+| Granskad grupp (ni) | VIP |
+| Granskare (grupp, personer) | Hells Kitchen, Raman Tajerian, Martin Bäcklund |
 | Datum för granskningen |2026-12-06 |
 | Granskaren har bjudits in som medarbetare (ja/nej) |ja|
 | Granskningen klar och godkänd av den granskade gruppen (ja/nej, datum) | |
@@ -26,11 +26,11 @@ Ett ärende per problem. Ett nytt ärende för varje nytt problem. Numrera i ord
 
 | ID | Datum | Typ | Vem hittade | Vad hände (steg för steg) | Förväntat | Status | Hur löstes det |
 |----|-------|-----|-------------|---------------------------|-----------|--------|----------------|
-| P1 | 2026-12-03 | bugg | David | Story 3: Truppgränser → sätt en egen gräns för ett lag och en säsong → sidan visar "Inte implementerat ännu" | Gränsen sparas och används för varningen | öppen | `SetLimit` i `SquadLimitService` kastar `NotImplementedException`. Gränserna kommer bara från demodatan. |
-| P2 | 2026-12-03 | bugg | David | Story 6b: Registrera match → välj Ummis IF som både hemmalag och bortalag → Spara → matchen sparas | Felmeddelande, ingen match sparas | öppen | Kontrollen finns inte i koden (bara en kommentar i `AddMatch`). Antons `MatchValidator` ska lösa det. |
+| P1 | 2026-12-03 | bugg | David | Story 3: Truppgränser → sätt en egen gräns för ett lag och en säsong → sidan visar "Inte implementerat ännu" | Gränsen sparas och används för varningen | löst | `SetLimit` i `SquadLimitService` sparar nu gränsen i databasen (collection `squadLimits`), med kontroll av lag, säsong och antal. Fixat av Anton i 4b02856 (PR #25). |
+| P2 | 2026-12-03 | bugg | David | Story 6b: Registrera match → välj Ummis IF som både hemmalag och bortalag → Spara → matchen sparas | Felmeddelande, ingen match sparas | löst | Regeln finns i `MatchValidator` och körs via `MatchService.Register` från registreringssidan. Fixat av Philip i 2175331 (PR #23). |
 | P3 | 2026-12-03 | quirk | David | Lag → lägg till spelare utan att fylla i födelsedatum → födelsedatum sparas som 0001-01-01 | Tomt datum sparas som "inget datum", eller ger ett meddelande | löst | Orsak: `BirthDate` var `DateOnly` utan null, så ett tomt fält blev standardvärdet 0001-01-01. Ändrat till `DateOnly?` i `Models/Player.cs` (commit 4a99f94). Verifierat av David: ny spelare utan födelsedatum sparas med `BirthDate: null` i Atlas. |
 | P4 | 2026-12-03 | krångel | David | Efter PR #13 startade appen inte: "DB_CONNECTION saknas" | Appen startar | löst | Connectionstringen flyttades från `atlas-credentials.env` till user-secrets: `dotnet user-secrets set "DB_CONNECTION" "..." --project Sportstatistik-Blazor`. |
-| P5 | 2026-12-06 | bugg | Martin | Matcher → kolumnerna "Datum" och "Resultat" visar varandras innehåll | Datum under Datum, resultat under Resultat | öppen | |
+| P5 | 2026-12-06 | bugg | Martin | Matcher → kolumnerna "Datum" och "Resultat" visar varandras innehåll | Datum under Datum, resultat under Resultat | löst | Rubrikerna "Datum" och "Resultat" i `MatchList.razor` bytte plats så att de matchar kolumnerna. Fixat av Philip i 55e65ea. |
 | P6 | 2026-12-06 | bugg | Martin | Tabell → välj en säsong utan matcher, t.ex. 2010 → tabellen visar alla lag med nollor | Texten "Inga matcher är spelade den här säsongen" | öppen | |
 | P7 | 2026-12-06 | quirk | Martin | Positioner → lägg till "back" när "Back" redan finns → den sparas | Felmeddelande att positionen redan finns, som för lagnamn | öppen | |
 
