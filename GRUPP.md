@@ -28,10 +28,10 @@ Skriv in varje persons git-namn exakt som det står i `git config user.name`. Sk
 
 | Namn | Git-namn (`user.name`) | Ansvar i koden | Ansvar i dokument (README, GRANSKNINGSNOTIS, log) |
 |------|------------------------|----------------|---------------------------------------------------|
-|Philip|pekbrand          |databas      | GATES |
-|David |davidbillfeldt    |klasser      | |
-|Anton |Abjorq            |services     | |
-|Max |Maxswe99            | Respetory   | |
+|Philip|pekbrand          |databas      | Ai-Deklaration (gruppm.md och README.md) |
+|David |davidbillfeldt    |klasser      | peer_review_log.md / kodkontroll |
+|Anton |Abjorq            |services     | Ansvar Dokumentindelning / Ansvarsområde (README.md och GRUPP.md) |
+|Max |Maxswe99            | Respetory   | Designmönster, Refactoring / granskningsnotis.md |
 
 ## Kanban
 

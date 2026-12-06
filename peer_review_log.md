@@ -11,9 +11,9 @@
 | Fält | Värde |
 |------|-------|
 | Granskad grupp (ni) | |
-| Granskare (grupp, personer) | |
-| Datum för granskningen | |
-| Granskaren har bjudits in som medarbetare (ja/nej) | |
+| Granskare (Hells Kitchen, Raman Tajerian, Martin Bäcklund) | |
+| Datum för granskningen |2026-12-06 |
+| Granskaren har bjudits in som medarbetare (ja/nej) |ja|
 | Granskningen klar och godkänd av den granskade gruppen (ja/nej, datum) | |
 
 **Regel:** en annan grupp måste granska det slutliga resultatet. Två grupper får inte granska varandra.
@@ -30,6 +30,10 @@ Ett ärende per problem. Ett nytt ärende för varje nytt problem. Numrera i ord
 | P2 | 2026-12-03 | bugg | David | Story 6b: Registrera match → välj Ummis IF som både hemmalag och bortalag → Spara → matchen sparas | Felmeddelande, ingen match sparas | öppen | Kontrollen finns inte i koden (bara en kommentar i `AddMatch`). Antons `MatchValidator` ska lösa det. |
 | P3 | 2026-12-03 | quirk | David | Lag → lägg till spelare utan att fylla i födelsedatum → födelsedatum sparas som 0001-01-01 | Tomt datum sparas som "inget datum", eller ger ett meddelande | löst | Orsak: `BirthDate` var `DateOnly` utan null, så ett tomt fält blev standardvärdet 0001-01-01. Ändrat till `DateOnly?` i `Models/Player.cs` (commit 4a99f94). Verifierat av David: ny spelare utan födelsedatum sparas med `BirthDate: null` i Atlas. |
 | P4 | 2026-12-03 | krångel | David | Efter PR #13 startade appen inte: "DB_CONNECTION saknas" | Appen startar | löst | Connectionstringen flyttades från `atlas-credentials.env` till user-secrets: `dotnet user-secrets set "DB_CONNECTION" "..." --project Sportstatistik-Blazor`. |
+| P5 | 2026-12-06 | bugg | Martin | Matcher → kolumnerna "Datum" och "Resultat" visar varandras innehåll | Datum under Datum, resultat under Resultat | öppen | |
+| P6 | 2026-12-06 | bugg | Martin | Tabell → välj en säsong utan matcher, t.ex. 2010 → tabellen visar alla lag med nollor | Texten "Inga matcher är spelade den här säsongen" | öppen | |
+| P7 | 2026-12-06 | quirk | Martin | Positioner → lägg till "back" när "Back" redan finns → den sparas | Felmeddelande att positionen redan finns, som för lagnamn | öppen | |
+
 
 Testade utan anmärkning (2026-12-03, David): Story 1 (registrera match, tabellen visar rätt poäng och målskillnad), Story 2 (match 31/12 räknas i 2026, inte 2027), Story 3 (varningen vid 80 % visas med demogränsen 20, och samma varning visas inte igen; att sätta en egen gräns fungerar inte, se P1), Story 4 (två spelare flyttas till Övrigt när Libero tas bort), Story 5 (svar Nej lämnar matchen kvar), Story 6a ("abc" som mål ger felmeddelande, ingen match sparas).
 
