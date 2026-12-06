@@ -11,7 +11,7 @@
 
 <SeasonPicker OnSeasonSelected="LoadSeason" />
 
-@if (rows.Count == 0)
+@if (rows.Count == 0 || rows.All(row => row.Played == 0))
 {
     <p>Inga matcher är spelade den här säsongen.</p>
 }
