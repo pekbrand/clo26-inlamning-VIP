@@ -1,6 +1,6 @@
 # Inlämning 2: Grupparbete
 
-> Projektnamn: [ändra till ert projektnamn]
+> Projektnamn: Sportstatistik Blazor
 
 ---
 
@@ -333,11 +333,22 @@ AI-stöd ska deklareras. Fyll i tabellen, och skriv vad ni själva granskat och 
 
 | Verktyg | Vad användes det till | Vilka filer / delar | Vad ändrades efter granskning |
 |---------|-----------------------|---------------------|-------------------------------|
-| | | | |
+| ChatGPT (Codex) | Kodgranskning mot uppgiften och beställningen samt råd om DRY och felhantering. | `MatchCreate.razor`, `MatchValidator.cs` och `MatchService.cs` | Gruppen samlade matchreglerna i `MatchValidator`. Formuläret tolkar inmatningen och `MatchService` kör valideringen före sparning. i samma veva som vi saknade en regel för att man inte skulle kunna möta sig själv hittade vi även ytterligaren en DRY, där vi kollade värden innan vi skickade dem till  `MatchValidator`, vi ändrade då till att bara kolla typen av värde i frontend och sen själva värder i  `MatchValidator` |
+| ChatGPT (Codex) | Granskning av Observer och stöd vid manuell testning av truppvarningarna. | `SquadLimitService.cs`, `SquadWarningLogger.cs` och sidorna **Truppgränser** och **Lag** | Vi bekräftade att varningen visas när spelarantalet passerar gränsen. Vi såg också att ingen ny varning visas om laget redan ligger över gränsen. Beteendet lämnades som det var. |
+| ChatGPT (Codex) | Byggkontroll och genomgång av dokumentationen inför inlämningen. | `Projekt.slnx`, `README.md`, `GRANSKNINGSNOTIS.md`,  `GRUPP.md` och `GATES.md` | Bygget gick igenom med 0 fel. |
 
-Om ni inte använt AI: skriv "Ingen AI användes".
+
+**vi har använta oss av AI till utveckling och inte bara til code review etc detta kommer beskrivas mer i reflektion.dm som
+lämmnas in separat vi google classroom**
+
+
 
 ## Tekniker
-
 - C# / .NET 10
-- [Lägg till de paket ni använt]
+- Blazor Web App (gränssnittet)
+- MongoDB.Driver 3.14.1 (NuGet-paket för att prata med MongoDB)
+- MongoDB Atlas (gemensam molndatabas)
+- .NET User Secrets (connectionstringen, nyckeln DB_CONNECTION)
+- Bootstrap (layout och formulär)
+- Mermaid (diagram i README)
+- Git, GitHub och Trello (brancher, pull requests och kanban)

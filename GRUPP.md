@@ -9,6 +9,9 @@
 - **Databas:** MongoDB, kul att testa något nytt, också bra att servern ligger online.
 - **Databastyp i Inlämning 1 (fil eller server, för varje person):** (måste skilja sig från er databastyp nu)
 Philip - Sqlite fildatabas
+David - Sqlite fildatabas
+Anton - Sqlite fildatabas
+Max - Sqlite fildatabas
 - **Gränssnitt:** Blazor
 
 ## Medlemmar
@@ -25,7 +28,7 @@ Skriv in varje persons git-namn exakt som det står i `git config user.name`. Sk
 
 | Namn | Git-namn (`user.name`) | Ansvar i koden | Ansvar i dokument (README, GRANSKNINGSNOTIS, log) |
 |------|------------------------|----------------|---------------------------------------------------|
-|Philip|pekbrand          |databas      | |
+|Philip|pekbrand          |databas      | GATES |
 |David |davidbillfeldt    |klasser      | |
 |Anton |Abjorq            |services     | |
 |Max |Maxswe99            | Respetory   | |
@@ -59,5 +62,5 @@ Man  får ta det ansvaret själv, men varje gruppmedlem får ta ansvar för att 
 
 ## Kanban-status vid inlämning
 
-- Antal kort i Done:
-- Antal kort kvar i Backlog:
+- Antal kort i Done: 27
+- Antal kort kvar i Backlog: 0
