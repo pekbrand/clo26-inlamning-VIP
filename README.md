@@ -319,9 +319,10 @@ Gå igenom varje fält i datamodellen. Behåll de fält programmet behöver och 
 
 | Mönster | Var i koden | Varför |
 |---------|-------------|--------|
-| | | |
+| Repository | `Sportstatistik-Blazor/Services/ILeagueRepository.cs` och `Sportstatistik-Blazor/Services/MongoLeagueRepository.cs` | Sidorna och tjänsterna använder `ILeagueRepository` för att hämta och spara data i stället för att prata direkt med MongoDB. Själva databasåtkomsten finns i `MongoLeagueRepository`. Det gör det enklare att byta databaslösning utan att behöva ändra sidorna. |
+| Observer | `Sportstatistik-Blazor/Services/SquadLimitService.cs`, `Sportstatistik-Blazor/Services/ISquadWarningObserver.cs` och `Sportstatistik-Blazor/Services/SquadWarningLogger.cs` | När ett lag når 80 % eller 100 % av sin truppgräns skapar `SquadLimitService` en varning och meddelar observatörerna. `SquadWarningLogger` skriver varningen i loggen. Fler reaktioner kan läggas till utan att ändra själva tjänsten. |
 
-Mönster ni valt bort: [ange vilka och varför]
+Mönster vi valde bort: Vi använde inte Factory eller Builder. Observer passade bättre för vårt behov av att meddela om truppvarningar, så vi valde det i stället för att lägga till fler mönster som appen inte behövde.
 
 ## Granskning
 
