@@ -44,7 +44,7 @@ Gå igenom listan innan ni laddar ner zippen. Alla punkter ska vara ✅.
 
 - [x] UML-klassdiagram (Mermaid exempelvis) i README.
 - [x] Avsnittet "Fält och data" i README har en rad för varje fält i datamodellen, med motivering. Fält som programmet inte behöver är borttagna ur koden och databasen.
-- [ ] Refactoring-logg med minst tre före/efter-kodexempel i README.
+- [x] Refactoring-logg med minst tre före/efter-kodexempel i README.
 - [ ] AI-deklaration i README (eller "Ingen AI användes").
 
 ## Innan du lämnar in
