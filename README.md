@@ -42,25 +42,27 @@ Programmet är en Blazor-webbapp som sparar allt i **MongoDB**. Du behöver inge
 ### Det här behöver du
 
 - **.NET 10 SDK** (`dotnet --version` ska visa 10.x)
-- **Docker Desktop** (för en lokal MongoDB), eller ett eget gratiskonto på MongoDB Atlas
+- **Mongodb Atlas** se till att lägga till din IP:adress
 
-### 1. Starta en tom MongoDB
+## Så kör du
+
+1. Gör en `dotnet user-secrets init` och sätt `DB_CONNECTION` (se nedan).
+2. Kör: `dotnet run --project Sportstatistik-Blazor`
+
+Vid första start skapar programmet databasen och seedar den, om den är tom.
+
+## Connectionstring (user-secrets)
+
+Connectionstringen sparas i en secrets-fil på er dator. Den ligger aldrig i koden eller i repot.
 
 ```bash
-docker run -d -p 27017:27017 --name mongo mongo:latest
+dotnet user-secrets init --project Sportstatistik-Blazor
+dotnet user-secrets set "DB_CONNECTION" "<er connectionstring>" --project Sportstatistik-Blazor
 ```
 
-### 2. Spara connectionstringen i user-secrets
+Kontrollera med `dotnet user-secrets list --project Sportstatistik-Blazor`. Kommandot visar värdet, så dela inte skärmbilden.
 
-Connectionstringen ligger aldrig i koden, i repot eller i zippen. Den sparas i en secrets-fil på din egen dator, under nyckeln `DB_CONNECTION`. Kör från mappen där `Projekt.slnx` ligger:
-
-```bash
-dotnet user-secrets set "DB_CONNECTION" "mongodb://localhost:27017" --project Sportstatistik-Blazor
-```
-
-Använder du Atlas i stället: byt `mongodb://localhost:27017` mot din egen connectionstring, som börjar med `mongodb+srv://`.
-
-### 3. Starta programmet
+---
 
 ```bash
 dotnet run --project Sportstatistik-Blazor
@@ -74,11 +76,12 @@ dotnet run --project Sportstatistik-Blazor
 - Om databasen är tom läggs exempeldata in: fyra lag, deras spelare och sex matcher.
 - Standardpositionerna (Målvakt, Back, Mittfält, Forward, Övrigt) läggs in första gången sidan **Positioner** öppnas.
 - **Truppgränser** läggs inte in automatiskt. Sätt en gräns på sidan **Truppgränser** för att se varningen vid 80 % och 100 %.
+- **Notera att man måste sätta gränsen en högre än vad laget redan har spelare för att regen skall fungera korrekt! **
 
 ### Om något går fel
 
 - **"DB_CONNECTION saknas"**: steg 2 är inte gjort, eller kördes från fel mapp.
-- **Programmet hänger eller får timeout vid start**: MongoDB körs inte. Kontrollera med `docker ps` att containern `mongo` är igång.
+- **Programmet hänger eller får timeout vid start**: Säkerställ att din ip:adress har tillgång till mongodb atlas annars timar appen ut.
 
 ---
 
@@ -339,7 +342,7 @@ AI-stöd ska deklareras. Fyll i tabellen, och skriv vad ni själva granskat och 
 | ChatGPT (Codex) | Byggkontroll och genomgång av dokumentationen inför inlämningen. | `Projekt.slnx`, `README.md`, `GRANSKNINGSNOTIS.md`,  `GRUPP.md` och `GATES.md` | Bygget gick igenom med 0 fel. |
 
 
-**vi har använta oss av AI till utveckling och inte bara til code review etc detta kommer beskrivas mer i reflektion.md som
+**vi har använta oss av AI till utvecklingen och inte bara til code review etc detta kommer beskrivas mer i reflektion.md som
 lämmnas in separat vi google classroom**
 
 

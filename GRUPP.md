@@ -62,5 +62,5 @@ Man  får ta det ansvaret själv, men varje gruppmedlem får ta ansvar för att 
 
 ## Kanban-status vid inlämning
 
-- Antal kort i Done: 27
-- Antal kort kvar i Backlog: 0
+- Antal kort i Done: 26
+- Antal kort kvar i Backlog: 0 
