@@ -9,6 +9,9 @@
 - **Databas:** MongoDB, kul att testa något nytt, också bra att servern ligger online.
 - **Databastyp i Inlämning 1 (fil eller server, för varje person):** (måste skilja sig från er databastyp nu)
 Philip - Sqlite fildatabas
+David - Sqlite fildatabas
+Anton - Sqlite fildatabas
+Max - Sqlite fildatabas
 - **Gränssnitt:** Blazor
 
 ## Medlemmar
@@ -59,5 +62,5 @@ Man  får ta det ansvaret själv, men varje gruppmedlem får ta ansvar för att 
 
 ## Kanban-status vid inlämning
 
-- Antal kort i Done:
-- Antal kort kvar i Backlog:
+- Antal kort i Done: 26
+- Antal kort kvar i Backlog: 0 
