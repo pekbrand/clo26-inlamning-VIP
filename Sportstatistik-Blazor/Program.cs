@@ -33,7 +33,8 @@ builder.Services.AddSingleton<SportDatabase>(services =>
 // Låtsasdatabasen är Singleton så att listorna lever kvar mellan sidvisningarna.
 builder.Services.AddSingleton<ILeagueRepository, MongoLeagueRepository>();
 
-// De här ska ni bygga. Tills dess visar sidorna demodata eller "Inte implementerat ännu".
+// Tjänsterna som sidorna använder
+
 builder.Services.AddSingleton<IStandingsService, StandingsService>();
 builder.Services.AddSingleton<IPositionService, PositionService>();
 builder.Services.AddSingleton<ITeamService, TeamService>();
