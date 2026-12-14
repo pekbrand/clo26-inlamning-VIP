@@ -54,10 +54,9 @@ else
     private List<Match> matches = new();
     private Match? pendingDelete;
 
-    // Du behöver bygga ut detta mer: sortera på datum när Match har ett datum.
     protected override void OnInitialized() => LoadMatches();
 
-    private void LoadMatches() => matches = TryGet(Repository.GetAllMatches, new List<Match>());
+    private void LoadMatches() => matches = TryGet(MatchService.GetAll, new List<Match>());
 
     private string TeamName(ObjectId teamId) =>
     Repository.GetTeam(teamId)?.Name ?? "(okänt lag)";
@@ -67,7 +66,7 @@ else
         Match match = pendingDelete!;
         pendingDelete = null;
 
-        if (TryRun(() => Repository.DeleteMatch(match.Id)))
+        if (TryRun(() => MatchService.Delete(match.Id)))
         {
             LoadMatches();
             SuccessMessage = $"Matchen {TeamName(match.HomeTeamId)} mot {TeamName(match.AwayTeamId)} är borttagen.";
