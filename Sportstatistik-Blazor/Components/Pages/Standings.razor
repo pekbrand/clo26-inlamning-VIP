@@ -7,8 +7,7 @@
 
 <h1>Tabell@(season > 0 ? $", säsong {season}" : "")</h1>
 
-<PageMessages NotImplemented="NotImplemented" Success="@SuccessMessage" Warning="@WarningMessage" Error="@ErrorMessage" />
-
+<PageMessages Success="@SuccessMessage" Warning="@WarningMessage" Error="@ErrorMessage" />
 <SeasonPicker OnSeasonSelected="LoadSeason" />
 
 @if (rows.All(row => row.Played == 0))

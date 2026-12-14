@@ -1,6 +1,8 @@
 @page "/matches"
 @inherits PageBase
 @inject ILeagueRepository Repository
+@inject IMatchService MatchService
+
 @inject IResultFormatter Formatter
 
 <PageTitle>Matcher</PageTitle>
@@ -10,8 +12,7 @@
     <a class="btn btn-primary" href="matches/create">Registrera match</a>
 </div>
 
-<PageMessages NotImplemented="NotImplemented" Success="@SuccessMessage" Warning="@WarningMessage" Error="@ErrorMessage" />
-
+<PageMessages Success="@SuccessMessage" Warning="@WarningMessage" Error="@ErrorMessage" />
 @if (matches.Count == 0)
 {
     <p>Det finns inga matcher än.</p>
