@@ -62,14 +62,6 @@ else
         <label class="form-label" for="lastName">Efternamn</label>
         <input id="lastName" class="form-control" @bind="newPlayer.LastName" />
     </div>
-    <div class="mb-3">
-        <label class="form-label" for="birthDate">Födelsedatum</label>
-        <input id="birthDate" type="date" class="form-control" @bind="newPlayer.BirthDate" />
-    </div>
-    <div class="mb-3">
-        <label class="form-label" for="height">Längd i cm</label>
-        <input id="height" class="form-control" @bind="heightText" />
-    </div>
 
     <button type="submit" class="btn btn-primary">Spara</button>
     <a class="btn btn-link" href="teams">Tillbaka till lagen</a>
@@ -83,7 +75,6 @@ else
     private List<Player> players = new();
     private List<Position> positions = new();
     private Player newPlayer = new();
-    private string heightText = "";
 
     protected override void OnParametersSet()
     {
@@ -105,7 +96,6 @@ else
     private void ResetForm()
     {
         newPlayer = new Player { TeamId = teamId, Position = positions.FirstOrDefault()?.Name ?? "" };
-        heightText = "";
     }
 
     private void AddPlayer()
@@ -121,16 +111,7 @@ else
             ErrorMessage = "Välj en position.";
             return;
         }
-        if (heightText.Length > 0)
-        {
-            if (!InputParser.TryParseInt(heightText, 0, 300, out int height))
-            {
-                ErrorMessage = "Längden måste vara ett heltal mellan 0 och 300.";
-                return;
-            }
-            newPlayer.HeightCm = height;
-        }
-        
+
         var playerCountBefore = players.Count;
 
         Player added = newPlayer;

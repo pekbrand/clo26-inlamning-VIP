@@ -129,9 +129,6 @@ classDiagram
         +string Position
         +string FirstName
         +string LastName
-        +DateOnly? BirthDate
-        +int WeightKg
-        +int HeightCm
     }
 
     class Position {
@@ -276,8 +273,6 @@ Minst tre förbättringar i er egen kod, före och efter:
 
 ## Fält och data
 
-Gå igenom varje fält i datamodellen. Behåll de fält programmet behöver och ta bort resten, både ur koden och ur databasen. Motivera varje fält, oavsett om ni behåller eller tar bort det.
-
 | Entitet | Fält | Behålls / tas bort | Motivering |
 |---------|------|--------------------|------------|
 | Match| Id| Behålls| Unik nyckel i MongoDB (_id). Behövs för att kunna ta bort en specifik match.|
@@ -292,9 +287,9 @@ Gå igenom varje fält i datamodellen. Behåll de fält programmet behöver och 
 | Player| Position | Behålls| Krav i beställningen ( en spelare har en position). Sparas som positionens namn, flyttas till "Övrigt" om positionen tas bort (önskemål 3).|
 | Player| FirstName  | Behålls| Krav i beställningen (en spelare har ett namn, räcker med förnamn).|
 | Player| LastName| Behålls| Inget krav men skiljer åt spelare med samma förnamn i listor.                                 |
-| Player| BirthDate| Behålls| Inget krav men vanlig spelarinformation i en serie. Inte känslig persondata|
-| Player| WeightKg| Behålls| Inget krav. Ganska vanlig information att ha om spelare.|
-| Player| HeightCm   | Behålls| Inget krav men vanlig spelarinformation. Fylls i när en spelare läggs till.                                     |
+| Player| BirthDate| Tas bort| Inget krav i beställningen och används inte av någon funktion. Ett födelsedatum är en personuppgift, så enligt dataminimering (GDPR) ska den inte sparas när den inte behövs. |
+| Player| WeightKg| Tas bort| Inget krav i beställningen och används inte av någon funktion. Togs bort enligt dataminimering (GDPR). |
+| Player| HeightCm| Tas bort| Inget krav i beställningen och visas inte någonstans. Togs bort enligt dataminimering (GDPR). |
 | Player| HairColor  | Tas bort| Används inte av någon funktion i beställningen. Data som inte behövs ska inte sparas (dataminimering, GDPR).                              |
 | Player| Religion    | Tas bort| Används inte av någon funktion. Dessutom känslig persondata enligt GDPR, som inte får sparas utan tungt vägande skäl.   |
 | Position | Id | Behålls | Unik nyckel i MongoDB (_id). |
