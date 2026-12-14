@@ -12,8 +12,6 @@ public interface IMatchService
     
     List<Match> GetAll();
 
-    List<string> Validate(Match match);
-
     void Register(Match match);
 
     void Delete(ObjectId matchId);
