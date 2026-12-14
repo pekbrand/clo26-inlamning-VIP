@@ -10,8 +10,7 @@ public class MatchService(ILeagueRepository repository, IMatchValidator validato
             .OrderByDescending(match => match.Date)
             .ToList();
 
-    public List<string> Validate(Match match) => validator.Validate(match);
-
+    
     public void Register(Match match)
     {
         var errors = validator.Validate(match);

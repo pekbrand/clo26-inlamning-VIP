@@ -86,8 +86,7 @@ public class SquadLimitService(
     // Observer: skapar varningen, meddelar alla observatörer och returnerar texten som sidan visar.
     private string Warn(Team team, int season, SquadWarningLevel level, int playerCount, int maxPlayers)
     {
-        var warning = new SquadWarning(team.Id, team.Name, season, level, playerCount, maxPlayers);
-
+        var warning = new SquadWarning(team.Name, season, level, playerCount, maxPlayers);
         foreach (var observer in observers)
         {
             observer.OnSquadWarning(warning);

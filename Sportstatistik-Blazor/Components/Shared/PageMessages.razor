@@ -1,13 +1,5 @@
-@* Visar meddelanden från PageBase: lyckat, varning, fel och "Inte implementerat ännu". *@
+@* Visar meddelanden från PageBase: lyckat, varning och fel. *@
 
-@if (NotImplemented)
-{
-    <div class="alert alert-warning">
-        <strong>Inte implementerat ännu.</strong>
-        Tjänsten bakom den här funktionen kastar <code>NotImplementedException</code>.
-        Den ska ni bygga, i mappen <code>Services/</code>.
-    </div>
-}
 @if (!string.IsNullOrEmpty(Success))
 {
     <div class="alert alert-success">@Success</div>
@@ -22,7 +14,6 @@
 }
 
 @code {
-    [Parameter] public bool NotImplemented { get; set; }
     [Parameter] public string? Success { get; set; }
     [Parameter] public string? Warning { get; set; }
     [Parameter] public string? Error { get; set; }

@@ -4,11 +4,10 @@ namespace Sportstatistik.Components;
 
 /// <summary>
 /// Basklass för sidorna. Kör anrop mot tjänsterna och gör om fel till meddelanden,
-/// så att en sida aldrig kraschar. NotImplementedException blir "Inte implementerat ännu".
+/// så att en sida aldrig kraschar
 /// </summary>
 public abstract class PageBase : ComponentBase
 {
-    protected bool NotImplemented { get; private set; }
     protected string? SuccessMessage { get; set; }
     protected string? WarningMessage { get; set; }
     protected string? ErrorMessage { get; set; }
@@ -22,14 +21,9 @@ public abstract class PageBase : ComponentBase
             action();
             return true;
         }
-        catch (NotImplementedException)
-        {
-            NotImplemented = true;
-        }
         catch (ArgumentException ex)
         {
-            // Felaktig inmatning som upptäcks i era services: kasta ArgumentException med ett
-            // meddelande på svenska, så visas det på sidan i stället för att något kraschar.
+        
             ErrorMessage = ex.Message;
         }
         catch (Exception ex)
@@ -39,7 +33,8 @@ public abstract class PageBase : ComponentBase
         return false;
     }
 
-    /// <summary>Hämtar data. Returnerar fallback om anropet misslyckades.</summary>
+
+    /// <summary>Hämtar data., returnerar fallback om anropet misslyckades</summary>
     protected T TryGet<T>(Func<T> query, T fallback)
     {
         T result = fallback;
@@ -49,7 +44,6 @@ public abstract class PageBase : ComponentBase
 
     protected void ClearMessages()
     {
-        NotImplemented = false;
         SuccessMessage = null;
         WarningMessage = null;
         ErrorMessage = null;
