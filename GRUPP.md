@@ -27,11 +27,11 @@ Max - Sqlite fildatabas
 Skriv in varje persons git-namn exakt som det står i `git config user.name`. Skriv ingen e-postadress här. Läraren använder tabellen mot git-historiken. Beskriv ansvaret konkret: vilka klasser, menyer, tester eller dokument.
 
 | Namn | Git-namn (`user.name`) | Ansvar i koden | Ansvar i dokument (README, GRANSKNINGSNOTIS, log) |
-|------|------------------------|----------------|---------------------------------------------------|
+|------|------------------------|----------------|-------------------------------------------|
 |Philip|Pekbrand          |databas      | Ai-Deklaration (gruppm.md och README.md) |
 |David |david, David Billfeldt    |klasser      | peer_review_log.md / kodkontroll |
 |Anton |Abjorq, Anton Björquist            |services     | Ansvar Dokumentindelning / Ansvarsområde (README.md och GRUPP.md) |
-|Max |Max Svensson, Max            | Respetory   | Designmönster, Refactoring / granskningsnotis.md |
+| Max | Max Svensson; Max | Skrev om kärnlogiken i `StandingsService` för att hämta lag och matcher, skapa tabellrader, räkna matchstatistik och poäng samt sortera tabellen. Ändrade `Standings.razor` så att sidan visar ett meddelande när säsongen saknar spelade matcher. Skapade `PlayerCountService` och `IPlayerCountService`, registrerade tjänsten i `Program.cs` och kopplade in den i `TeamList.razor` och `SquadLimits.razor` i stället för att räkna spelare direkt där. I `SquadLimitService` implementerade jag först `CheckSquadLimit` för varningar vid 80 % och 100 % av truppgränsen. Sedan ändrade jag kontrollen till att jämföra spelarantalet före och efter. Jag uppdaterade `ISquadLimitService` och `TeamDetails.razor` så att antalen skickas till kontrollen. Ändrade dubblettkontrollen i `PositionService` så att den inte skiljer på stora och små bokstäver. Uppdaterade `ResultFormatter` för resultat och målskillnad samt lade till matchdatum i seed-datan i `InMemoryLeagueRepository`. | Dokumenterade designmönster och refactoring i `README.md`. Uppdaterade `peer_review_log.md` med lösningarna för tabellen utan matcher och dubblettkontrollen av positioner. Kryssade i refactoring-loggen i `GATES.md`. |
 
 ## Kanban
 
